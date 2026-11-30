@@ -22,7 +22,7 @@ suggestions; violations fail the gates.
 5. **Deterministic.** Fixed inputs, no RNG, and no wall clock in any persisted
    artifact — not in a metric, not in a build label. The build stamp
    `SILVA_BUILD_DATE` comes from the committed `paper.date` field of
-   `manuscript/config.yaml`. Never render `datetime.now()` into
+   `docs/manuscript/config.yaml`. Never render `datetime.now()` into
    `output/`: two runs of the generator must produce byte-identical trees, and
    `TestRegenerationIsByteIdentical` will turn red if they do not.
 6. **The pure domain core must not import `bond_api`.** `cyber_ops`,

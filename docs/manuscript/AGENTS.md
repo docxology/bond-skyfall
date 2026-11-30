@@ -4,7 +4,7 @@ type: "manuscript_guide"
 version: "0.1.0"
 ---
 
-# Manuscript (`manuscript/`)
+# Manuscript (`docs/manuscript/`)
 
 This directory holds the SILVA mission manuscript. Every metric is injected
 from `skyfall.manuscript_variables.generate_variables()` via
@@ -26,7 +26,7 @@ To add a token: add a key to `generate_variables()`, add an assertion in
 `tests/test_manuscript_variables.py`, and reference it in a section.
 
 The live cross-reference test (`test_live_manuscript_token_cross_reference`)
-scans `manuscript/[0-9][0-9]_*.md` only, so sidecar guides may illustrate
+scans `docs/manuscript/[0-9][0-9]_*.md` only, so sidecar guides may illustrate
 literal `{{VARIABLE}}` placeholders without tripping it.
 
 ## Figure protocol
