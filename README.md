@@ -166,7 +166,7 @@ Run `uv run python scripts/z_generate_manuscript_variables.py` and read
 | [`AGENTS.md`](AGENTS.md) | Package identity, threat surfaces, protocol integration, reproducibility |
 | [`TODO.md`](TODO.md) | Remaining work and declared-but-unbound integration points |
 | [`docs/`](docs/) | Architecture, agent instructions, testing philosophy |
-| [`manuscript/`](manuscript/) | The scientific write-up; every metric token-injected |
+| [`docs/manuscript/`](docs/manuscript/) | The scientific write-up; every metric token-injected |
 
 ## Repository
 
