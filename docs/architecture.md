@@ -122,7 +122,7 @@ itself. The pipeline residualizes first.
 ### `manuscript_variables.py` and `figures/`
 
 `generate_variables()` computes the full token map from the domain modules plus
-`manuscript/config.yaml`; `resolve_manuscript_tree()` copies each `NN_*.md`
+`docs/manuscript/config.yaml`; `resolve_manuscript_tree()` copies each `NN_*.md`
 section into `output/manuscript/` with tokens substituted, failing in strict
 mode on any leftover brace. `require_reachable()` is the strict-mode gate,
 extracted as its own function so it can be tested directly rather than sitting

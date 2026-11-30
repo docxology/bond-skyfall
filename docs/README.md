@@ -6,7 +6,7 @@ Agent- and human-facing documentation for the **skyfall** mission package
 (film: Skyfall, 2012 · codename **SILVA**), one film package in the PROJECT
 BOND suite. This directory explains how the package is built, how to work
 inside it safely, and why its tests are shaped the way they are. It does not
-duplicate the manuscript: `manuscript/` is the scientific write-up, `docs/` is
+duplicate the manuscript: `docs/manuscript/` is the scientific write-up, `docs/` is
 the engineering contract.
 
 ## What is here
@@ -26,7 +26,7 @@ the engineering contract.
 | `../README.md` | Package overview, module table, reproducible outcomes. |
 | `../AGENTS.md` | Package identity, threat-surface descriptions, protocol integration. |
 | `../TODO.md` | Remaining work and declared-but-unbound integration points. |
-| `../manuscript/` | The scientific write-up; every metric token-injected. |
+| `manuscript/` | The scientific write-up; every metric token-injected. |
 | `../src/AGENTS.md`, `../tests/AGENTS.md`, `../scripts/AGENTS.md` | Per-directory rules. |
 
 ## The package in one paragraph

@@ -93,7 +93,7 @@ package failure; re-run with the sandbox disabled.
 - No random draws; `SILVA_SEED = 11` is recorded only in provenance, and the
   provenance test asserts it.
 - No wall clock in any persisted artifact. The build stamp `SILVA_BUILD_DATE`
-  is read from the committed `paper.date` field of `manuscript/config.yaml`;
+  is read from the committed `paper.date` field of `docs/manuscript/config.yaml`;
   nothing calls `datetime.now()`.
 - Two full runs of `scripts/z_generate_manuscript_variables.py`, with real time
   passing between them, write byte-identical trees under `output/` — asserted
