@@ -136,7 +136,7 @@ def test_live_manuscript_token_cross_reference() -> None:
 
     variables = generate_variables()
     token_re = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
-    manuscript_dir = PACKAGE_ROOT / "manuscript"
+    manuscript_dir = PACKAGE_ROOT / "docs/manuscript"
     used: set[str] = set()
     for section in sorted(manuscript_dir.glob("[0-9][0-9]_*.md")):
         used.update(token_re.findall(section.read_text(encoding="utf-8")))
@@ -186,7 +186,7 @@ class TestResultsProseHasNoHandAuthoredMetrics:
         bare = re.compile(r"(?<![\w.:/{-])\d+(?:\.\d+)?(?![\w.}%-])")
         offenders: list[str] = []
         for name in ("02_methodology.md", "03_results.md", "04_conclusion.md", "00_abstract.md"):
-            text = (PACKAGE_ROOT / "manuscript" / name).read_text(encoding="utf-8")
+            text = (PACKAGE_ROOT / "docs/manuscript" / name).read_text(encoding="utf-8")
             # Strip resolved-token placeholders, inline code, and math spans.
             text = re.sub(r"\{\{[A-Z0-9_]+\}\}", " ", text)
             text = re.sub(r"`[^`]*`", " ", text)
@@ -274,7 +274,7 @@ class TestBuildStampIsCommittedNotClocked:
 class TestRegenerationIsByteIdentical:
     """Regenerating the artifacts must reproduce them byte-for-byte.
 
-    This runs the claim exactly as `manuscript/06_reproducibility.md` states
+    This runs the claim exactly as `docs/manuscript/06_reproducibility.md` states
     it: the real generator script, twice, into two separate output trees, with
     real time passing in between. It deliberately does *not* inject a fixed
     ``now`` — that is the shape of test that let a `datetime.now()` build stamp
