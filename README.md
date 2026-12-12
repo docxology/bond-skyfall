@@ -163,6 +163,7 @@ Run `uv run python scripts/z_generate_manuscript_variables.py` and read
 
 | Path | Contents |
 | --- | --- |
+| [`docs/README.md`](docs/README.md) | Documentation index for the package |
 | [`AGENTS.md`](AGENTS.md) | Package identity, threat surfaces, protocol integration, reproducibility |
 | [`TODO.md`](TODO.md) | Remaining work and declared-but-unbound integration points |
 | [`docs/`](docs/) | Architecture, agent instructions, testing philosophy |
