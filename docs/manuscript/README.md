@@ -9,6 +9,8 @@ Quick reference for the SILVA mission manuscript.
   `scripts/z_generate_manuscript_variables.py` (strict mode).
 - **Figures**: the estate-defense plan renders to
   `output/figures/estate_defense.png`; reference via `@fig:estate_defense`.
+- **Generated copy**: `output/manuscript/` holds the resolved, token-substituted
+  sections — output, not maintained source.
 
 Run the full hydration with:
 
