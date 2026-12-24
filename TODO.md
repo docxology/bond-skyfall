@@ -101,9 +101,10 @@ Claims that hold today but are not bound by a test that can fail.
 
 ### Toolchain
 
-| # | Item |
-| --- | --- |
-| T1 | **`ruff check` and `ruff format --check` are red on `main`, and were red before the vendoring change.** Measured 2026-11-03: **41** findings on `src/ scripts/ tests/`, 26 of them auto-fixable (`RUF022`, `RUF100`, `I001`), and **20** files `ruff format` would reformat. The counts are identical at the baseline commit `ed44889b0a` and at the vendoring branch's head, so that change adds no debt to this red baseline and is not merged on a green gate. Both ends were measured under ruff's defaults; under the inherited `line-length = 120` (measured by putting that setting in the package's own `pyproject.toml`, V5) the pre-vendoring head reports **38** findings and **0** files to reformat, and that setting is no longer the one in force. `mypy src/ scripts/` is clean. **Done when:** a format pass lands as one mechanical commit, then the remaining findings are resolved one at a time, with an explicit `noqa` and a reason at the site for the semantic ones — `PLW1510` adds `check=` to `subprocess.run` calls and `TRY004` changes the exception type callers see, and neither belongs inside a dependency change. **Command:** `uv run ruff check src/ scripts/ tests/`; `uv run ruff format --check src/ scripts/ tests/` |
+No open toolchain items: T1 (ruff check/format red on `main`) was resolved on
+2026-12-23 by formatting under ruff's deliberate default line length (88) and
+clearing the remaining findings; the gate is now green (see the verification
+block below).
 
 ### Documentation
 
@@ -173,18 +174,14 @@ cd bond-skyfall
 uv sync --all-extras          # a bare `uv sync` prunes pytest
 
 uv run pytest tests/ --cov=src --cov-fail-under=90
-# → measured 2026-11-04: 252 passed; TOTAL 1102 stmts / 418 branches / 0 miss; 100.00%
+# → measured 2026-12-23: 254 passed; TOTAL 1102 stmts / 416 branches / 0 miss; 100.00%
 
 uv run ruff check src/ scripts/ tests/
-# → measured 2026-11-04: rc=1, 41 findings under the defaults this package reads
-#   since the vendoring's table; 38 with line-length = 120 in that table's place,
-#   and 38 at the pre-vendoring head under that setting (T1, V5)
+# → measured 2026-12-23: rc=0, clean under ruff's defaults (line length 88)
 uv run ruff format --check src/ scripts/ tests/
-# → measured 2026-11-04: rc=1, 20 of 32 files would be reformatted; with
-#   line-length = 120 in the table's place only scripts/vendor.py, and 0 files at
-#   the pre-vendoring head under that setting (V5)
+# → measured 2026-12-23: rc=0, 33 files already formatted
 uv run mypy src/ scripts/
-# → measured 2026-11-04: Success: no issues found in 14 source files
+# → measured 2026-12-23: Success: no issues found in 14 source files
 
 uv run python scripts/00_preflight.py skyfall
 # → OK: skyfall discoverable, 5/5 provider methods bound, 11 protocol dataclasses

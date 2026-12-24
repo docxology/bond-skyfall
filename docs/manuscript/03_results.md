@@ -40,7 +40,7 @@ derived from the intrusion network ({{SILVA_NUM_FLOW_EDGES}} directed edges
 across {{SILVA_NUM_FLOW_NODES}} nodes), so the two views of the same network
 cannot drift.
 
-![MI6 HQ traffic detection — residual series with CUSUM alarm](../output/figures/traffic_detection.png){#fig:traffic_detection}
+![MI6 HQ traffic detection — residual series with CUSUM alarm](../../output/figures/traffic_detection.png){#fig:traffic_detection}
 
 ## Fleet exposure and patch schedule
 
@@ -86,7 +86,7 @@ The flagship figure ([@fig:estate_defense]) maps the estate approach graph,
 highlights the choke points, and annotates the assigned defender at each
 covered position.
 
-![Skyfall estate choke-point defense plan](../output/figures/estate_defense.png){#fig:estate_defense}
+![Skyfall estate choke-point defense plan](../../output/figures/estate_defense.png){#fig:estate_defense}
 
 Both figures are rendered deterministically to `output/figures/` by
 `skyfall.figures`.

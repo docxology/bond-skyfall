@@ -18,19 +18,31 @@ from bond_api.protocol import (
     MissionPlan,
     ReconReport,
     ReconRequest,
+)
+from bond_api.protocol import (
     MissionProvider as ProtocolProvider,
 )
 from bond_api.registry import GadgetRegistry
 
 from skyfall.cyber_ops import DEFAULT_ENTRY, DEFAULT_NETWORK, DEFAULT_TARGET, Network
-from skyfall.estate_defense import DEFAULT_ESTATE, EstateGraph, IslandGrid, default_island
-from skyfall.exfiltration import DEFAULT_FLOW_NETWORK, EXFIL_SINK, EXFIL_SOURCE, FlowNetwork
+from skyfall.estate_defense import (
+    DEFAULT_ESTATE,
+    EstateGraph,
+    IslandGrid,
+    default_island,
+)
+from skyfall.exfiltration import (
+    DEFAULT_FLOW_NETWORK,
+    EXFIL_SINK,
+    EXFIL_SOURCE,
+    FlowNetwork,
+)
 from skyfall.legacy_audit import default_legacy_fleet
 from skyfall.mission import (
     DEFENDERS,
-    MissionProvider,
     PACKAGE_VERSION,
     SILVA_SEED,
+    MissionProvider,
     _default_scenario_payload,
     _input_hash,
     _scenario_payload,
@@ -99,7 +111,14 @@ class TestLifecycle:
 
     def test_execute_new_blocks_present(self) -> None:
         outcome = self.p.execute(self.p.plan(self.p.brief()))
-        for key in ("intrusion", "detection", "severance", "legacy", "patch_schedule", "estate"):
+        for key in (
+            "intrusion",
+            "detection",
+            "severance",
+            "legacy",
+            "patch_schedule",
+            "estate",
+        ):
             assert key in outcome.results
 
     def test_provenance(self) -> None:
@@ -200,7 +219,9 @@ class TestPureCoreIsolation:
             text=True,
             check=True,
         )
-        assert result.stdout.strip() == "False", f"pure core leaked bond_api: {result.stdout}"
+        assert result.stdout.strip() == "False", (
+            f"pure core leaked bond_api: {result.stdout}"
+        )
 
 
 class TestDebriefConditionalLessons:
@@ -261,7 +282,9 @@ class TestRemediationBudgetIsShared:
 
         p = MissionProvider()
         outcome = p.execute(p.plan(p.brief()))
-        assert len(outcome.results["legacy"]["remediation_targets"]) == REMEDIATION_BUDGET
+        assert (
+            len(outcome.results["legacy"]["remediation_targets"]) == REMEDIATION_BUDGET
+        )
 
     def test_manuscript_token_matches_the_same_constant(self) -> None:
         from skyfall.manuscript_variables import generate_variables
@@ -269,7 +292,10 @@ class TestRemediationBudgetIsShared:
 
         variables = generate_variables()
         assert variables["SILVA_REMEDIATION_BUDGET"] == str(REMEDIATION_BUDGET)
-        assert len(variables["SILVA_REMEDIATION_TARGETS"].split(", ")) == REMEDIATION_BUDGET
+        assert (
+            len(variables["SILVA_REMEDIATION_TARGETS"].split(", "))
+            == REMEDIATION_BUDGET
+        )
 
 
 class TestUnreachableTargetIsReportedAsFailure:
@@ -367,32 +393,48 @@ class TestInputHashSensitivity:
 
     def test_production_hash_is_the_payload_digest(self) -> None:
         """Bind the gate to the shipped call path, not to a parallel copy."""
-        expected = sha256(_default_scenario_payload(DEFAULT_NETWORK).encode("utf-8")).hexdigest()
+        expected = sha256(
+            _default_scenario_payload(DEFAULT_NETWORK).encode("utf-8")
+        ).hexdigest()
         assert _input_hash() == expected
         assert len(_input_hash()) == 64
 
     def test_node_exposure(self) -> None:
         nodes = dict(DEFAULT_NETWORK.nodes)
         nodes["legacy_ldap"] = replace(nodes["legacy_ldap"], exposure=0.99)
-        mutated = Network(nodes=nodes, edges=DEFAULT_NETWORK.edges, edge_cost=DEFAULT_NETWORK.edge_cost)
+        mutated = Network(
+            nodes=nodes,
+            edges=DEFAULT_NETWORK.edges,
+            edge_cost=DEFAULT_NETWORK.edge_cost,
+        )
         assert self._digest(network=mutated) != self._digest()
 
     def test_node_role(self) -> None:
         nodes = dict(DEFAULT_NETWORK.nodes)
         nodes["ops_db"] = replace(nodes["ops_db"], role="archive")
-        mutated = Network(nodes=nodes, edges=DEFAULT_NETWORK.edges, edge_cost=DEFAULT_NETWORK.edge_cost)
+        mutated = Network(
+            nodes=nodes,
+            edges=DEFAULT_NETWORK.edges,
+            edge_cost=DEFAULT_NETWORK.edge_cost,
+        )
         assert self._digest(network=mutated) != self._digest()
 
     def test_edge_cost(self) -> None:
         costs = dict(DEFAULT_NETWORK.edge_cost)
         costs["intranet_hub", "ops_db"] = 2.5
-        mutated = Network(nodes=DEFAULT_NETWORK.nodes, edges=DEFAULT_NETWORK.edges, edge_cost=costs)
+        mutated = Network(
+            nodes=DEFAULT_NETWORK.nodes, edges=DEFAULT_NETWORK.edges, edge_cost=costs
+        )
         assert self._digest(network=mutated) != self._digest()
 
     def test_edge_topology(self) -> None:
         edges = dict(DEFAULT_NETWORK.edges)
         edges["intranet_hub"] = ("ops_db", "field_terminal")
-        mutated = Network(nodes=DEFAULT_NETWORK.nodes, edges=edges, edge_cost=DEFAULT_NETWORK.edge_cost)
+        mutated = Network(
+            nodes=DEFAULT_NETWORK.nodes,
+            edges=edges,
+            edge_cost=DEFAULT_NETWORK.edge_cost,
+        )
         assert self._digest(network=mutated) != self._digest()
 
     def test_entry_and_target(self) -> None:
@@ -416,13 +458,22 @@ class TestInputHashSensitivity:
         island = default_island()
         cells = list(island.cell)
         cells[-1] = not cells[-1]
-        mutated = IslandGrid(width=island.width, height=island.height, cell=tuple(cells), entry=island.entry)
+        mutated = IslandGrid(
+            width=island.width,
+            height=island.height,
+            cell=tuple(cells),
+            entry=island.entry,
+        )
         assert self._digest(island=mutated) != self._digest()
 
     def test_flow_capacity(self) -> None:
         capacity = dict(DEFAULT_FLOW_NETWORK.capacity)
         capacity["ops_db", "intranet_hub"] = 8.5
-        mutated = FlowNetwork(nodes=DEFAULT_FLOW_NETWORK.nodes, edges=DEFAULT_FLOW_NETWORK.edges, capacity=capacity)
+        mutated = FlowNetwork(
+            nodes=DEFAULT_FLOW_NETWORK.nodes,
+            edges=DEFAULT_FLOW_NETWORK.edges,
+            capacity=capacity,
+        )
         assert self._digest(flow_network=mutated) != self._digest()
 
     def test_legacy_patch_level(self) -> None:
@@ -465,12 +516,20 @@ class TestInputHashSensitivity:
         """
         nodes = dict(DEFAULT_NETWORK.nodes)
         nodes["dmz_mail"] = replace(nodes["dmz_mail"], exposure=0.99)
-        mutated = Network(nodes=nodes, edges=DEFAULT_NETWORK.edges, edge_cost=DEFAULT_NETWORK.edge_cost)
+        mutated = Network(
+            nodes=nodes,
+            edges=DEFAULT_NETWORK.edges,
+            edge_cost=DEFAULT_NETWORK.edge_cost,
+        )
 
         default_provider = MissionProvider()
         exposed_provider = MissionProvider(network=mutated)
-        baseline = default_provider.execute(default_provider.plan(default_provider.brief()))
-        exposed = exposed_provider.execute(exposed_provider.plan(exposed_provider.brief()))
+        baseline = default_provider.execute(
+            default_provider.plan(default_provider.brief())
+        )
+        exposed = exposed_provider.execute(
+            exposed_provider.plan(exposed_provider.brief())
+        )
 
         assert exposed.results != baseline.results
         assert exposed.provenance.input_hash != baseline.provenance.input_hash

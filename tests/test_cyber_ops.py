@@ -62,7 +62,11 @@ class TestNetwork:
 
     def test_nonpositive_edge_cost(self) -> None:
         with pytest.raises(ValueError):
-            build_network([Node("a", "h"), Node("b", "h")], edges={"a": ["b"]}, edge_cost={("a", "b"): 0})
+            build_network(
+                [Node("a", "h"), Node("b", "h")],
+                edges={"a": ["b"]},
+                edge_cost={("a", "b"): 0},
+            )
 
     def test_empty_neighbours(self) -> None:
         assert DEFAULT_NETWORK.neighbours("unknown") == ()
@@ -72,7 +76,9 @@ class TestIntrusionPaths:
     def test_enumeration_len(self) -> None:
         paths = intrusion_paths(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
         assert len(paths) == 6
-        assert all(p.hosts[0] == "internet" and p.hosts[-1] == "registry" for p in paths)
+        assert all(
+            p.hosts[0] == "internet" and p.hosts[-1] == "registry" for p in paths
+        )
 
     def test_determinism(self) -> None:
         a = intrusion_paths(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
@@ -95,7 +101,14 @@ class TestShortestPath:
         p = shortest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
         assert p is not None
         assert p.hops == 5
-        assert p.hosts == ("internet", "demarc", "dmz_mail", "intranet_hub", "ops_db", "registry")
+        assert p.hosts == (
+            "internet",
+            "demarc",
+            "dmz_mail",
+            "intranet_hub",
+            "ops_db",
+            "registry",
+        )
 
     def test_trivial_same_node(self) -> None:
         p = shortest_intrusion_path(DEFAULT_NETWORK, "registry", "registry")
@@ -117,7 +130,11 @@ class TestCheapestPath:
         assert p.hosts[-1] == "registry"
 
     def test_trivial(self) -> None:
-        p = cheapest_intrusion_path(DEFAULT_NETWORK, "x" if "x" in DEFAULT_NETWORK.nodes else "internet", "internet")
+        p = cheapest_intrusion_path(
+            DEFAULT_NETWORK,
+            "x" if "x" in DEFAULT_NETWORK.nodes else "internet",
+            "internet",
+        )
         assert p is not None and p.hosts == ("internet",)
 
     def test_missing_node(self) -> None:
@@ -139,7 +156,9 @@ class TestProbability:
         # the highly-exposed legacy LDAP pivot (0.9).
         safe = IntrusionPath(hosts=("internet", "demarc"))
         risky = IntrusionPath(hosts=("internet", "legacy_ldap"))
-        assert path_success_probability(DEFAULT_NETWORK, safe) > path_success_probability(DEFAULT_NETWORK, risky)
+        assert path_success_probability(
+            DEFAULT_NETWORK, safe
+        ) > path_success_probability(DEFAULT_NETWORK, risky)
 
 
 class TestSimulate:
@@ -154,7 +173,16 @@ class TestSimulate:
         assert len(sim["hop_survival"]) == len(p.hosts)
 
     def test_simulation_contained_with_short_budget(self) -> None:
-        p = IntrusionPath(hosts=("internet", "demarc", "dmz_mail", "intranet_hub", "ops_db", "registry"))
+        p = IntrusionPath(
+            hosts=(
+                "internet",
+                "demarc",
+                "dmz_mail",
+                "intranet_hub",
+                "ops_db",
+                "registry",
+            )
+        )
         sim = simulate_intrusion(DEFAULT_NETWORK, p, containment_hops=2)
         assert sim["contained"] is True
         assert sim["verdict"] == "contained"
@@ -174,7 +202,9 @@ class TestNamedModelConstants:
 
         path = shortest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
         assert path is not None
-        assert path_success_probability(DEFAULT_NETWORK, path) == path_success_probability(
+        assert path_success_probability(
+            DEFAULT_NETWORK, path
+        ) == path_success_probability(
             DEFAULT_NETWORK, path, base_survival=DEFAULT_BASE_SURVIVAL
         )
         assert simulate_intrusion(DEFAULT_NETWORK, path) == simulate_intrusion(
@@ -190,7 +220,9 @@ class TestCheapestPathClaims:
 
     def test_legacy_directory_is_not_on_the_cheapest_path(self) -> None:
         """The manuscript asserts the expensive legacy pivot is never cheapest."""
-        cheapest = cheapest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
+        cheapest = cheapest_intrusion_path(
+            DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET
+        )
         assert cheapest is not None
         assert "legacy_ldap" not in cheapest.hosts
 
@@ -204,7 +236,12 @@ class TestCheapestPathClaims:
         network = build_network(
             nodes=[],
             edges={"s": ("a", "b"), "a": ("b",), "b": ("t",), "t": ()},
-            edge_cost={("s", "a"): 1.0, ("s", "b"): 9.0, ("a", "b"): 1.0, ("b", "t"): 1.0},
+            edge_cost={
+                ("s", "a"): 1.0,
+                ("s", "b"): 9.0,
+                ("a", "b"): 1.0,
+                ("b", "t"): 1.0,
+            },
         )
         cheapest = cheapest_intrusion_path(network, "s", "t")
         assert cheapest is not None

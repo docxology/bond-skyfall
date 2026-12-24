@@ -37,7 +37,9 @@ class TestFigure:
 
     def test_render_with_custom_defenders(self, tmp_path: Path) -> None:
         out = tmp_path / "custom.png"
-        render_estate_defense_figure(graph=DEFAULT_ESTATE, defenders=("Q",), output_path=out)
+        render_estate_defense_figure(
+            graph=DEFAULT_ESTATE, defenders=("Q",), output_path=out
+        )
         assert out.is_file()
 
     def test_default_output_path(self) -> None:
@@ -72,7 +74,10 @@ class TestTrafficFigure:
         exfiltration burst removed — real samples, real detector, real render.
         """
         calm = tuple(
-            100.0 + 8.0 * math.sin(2.0 * math.pi * hour / 24.0) + 0.5 * math.sin(hour * 1.7) for hour in range(240)
+            100.0
+            + 8.0 * math.sin(2.0 * math.pi * hour / 24.0)
+            + 0.5 * math.sin(hour * 1.7)
+            for hour in range(240)
         )
         report = analyze_traffic(calm)
         assert report.cusum_alarm_index is None
@@ -132,6 +137,7 @@ class TestHashSeedByteIdentity:
             env={**os.environ, "PYTHONHASHSEED": seed, "MPLBACKEND": "Agg"},
             capture_output=True,
             text=True,
+            check=False,
         )
         assert result.returncode == 0, result.stderr
 

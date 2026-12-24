@@ -36,8 +36,8 @@ from .estate_defense import (
     DEFAULT_ESTATE,
     betweenness_centrality,
     choke_points,
-    defense_coverage,
     default_island,
+    defense_coverage,
     estate_defense_plan,
     island_topology,
 )
@@ -52,6 +52,7 @@ from .legacy_audit import (
     default_legacy_fleet,
     prioritize_remediation,
 )
+from .mission import DEFENDERS, PACKAGE_VERSION, REMEDIATION_BUDGET, SILVA_SEED
 from .patch_strategy import (
     DEFAULT_DAILY_BUDGET,
     DEFAULT_HORIZON_DAYS,
@@ -69,14 +70,13 @@ from .traffic_analysis import (
     EXFIL_WINDOW,
     analyze_traffic,
 )
-from .mission import DEFENDERS, PACKAGE_VERSION, REMEDIATION_BUDGET, SILVA_SEED
 
 __all__ = [
     "generate_variables",
     "load_manuscript_config",
     "manuscript_build_date",
-    "resolve_manuscript_tree",
     "require_reachable",
+    "resolve_manuscript_tree",
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
@@ -93,7 +93,9 @@ def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, A
     with path.open("r", encoding="utf-8") as handle:
         data = yaml.safe_load(handle)
     if not isinstance(data, dict):
-        raise ValueError(f"manuscript config must be a top-level mapping, got {type(data).__name__}")
+        raise ValueError(  # noqa: TRY004 — config content error; callers catch ValueError
+            f"manuscript config must be a top-level mapping, got {type(data).__name__}"
+        )
     return data
 
 
@@ -115,7 +117,9 @@ def manuscript_build_date(paper: dict[str, Any]) -> str:
     """
     raw = paper.get("date")
     if not isinstance(raw, str) or not raw:
-        raise ValueError("manuscript config 'paper.date' must be an ISO-8601 date string (YYYY-MM-DD)")
+        raise ValueError(
+            "manuscript config 'paper.date' must be an ISO-8601 date string (YYYY-MM-DD)"
+        )
     return _date.fromisoformat(raw).isoformat()
 
 
@@ -132,7 +136,9 @@ def require_reachable(path: object) -> None:
         ValueError: if ``path`` is ``None``.
     """
     if path is None:
-        raise ValueError("intrusion target is unreachable — skyfall domain core misconfigured")
+        raise ValueError(
+            "intrusion target is unreachable — skyfall domain core misconfigured"
+        )
 
 
 def generate_variables(
@@ -160,17 +166,23 @@ def generate_variables(
     config = load_manuscript_config(config_path)
     paper = config.get("paper", {})
     if not isinstance(paper, dict):
-        raise ValueError("manuscript config 'paper' section must be a mapping")
+        raise ValueError(  # noqa: TRY004 — config content error; callers catch ValueError
+            "manuscript config 'paper' section must be a mapping"
+        )
     mission_block = config.get("mission", {})
     if not isinstance(mission_block, dict):
-        raise ValueError("manuscript config 'mission' section must be a mapping")
+        raise ValueError(  # noqa: TRY004 — config content error; callers catch ValueError
+            "manuscript config 'mission' section must be a mapping"
+        )
 
     shortest = shortest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
     cheapest = cheapest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
     if require_outputs:
         require_reachable(shortest)
     fleet = audit_fleet(default_legacy_fleet().values())
-    remediation = prioritize_remediation(default_legacy_fleet().values(), budget=REMEDIATION_BUDGET)
+    remediation = prioritize_remediation(
+        default_legacy_fleet().values(), budget=REMEDIATION_BUDGET
+    )
     points = choke_points(DEFAULT_ESTATE)
     defense = estate_defense_plan(DEFAULT_ESTATE, DEFENDERS)
     island = island_topology(default_island())
@@ -180,19 +192,37 @@ def generate_variables(
     patches = analyze_patch_schedule()
     coupled = analyze_patch_schedule_coupled()
     centrality = betweenness_centrality(DEFAULT_ESTATE)
-    choke_degree_rank = sorted(points, key=lambda p: (-len(DEFAULT_ESTATE.neighbours(p)), p))
+    choke_degree_rank = sorted(
+        points, key=lambda p: (-len(DEFAULT_ESTATE.neighbours(p)), p)
+    )
     choke_between_rank = sorted(points, key=lambda p: (-centrality[p], p))
     ranking_agrees = choke_degree_rank == choke_between_rank
 
-    num_intrusion_paths = len(intrusion_paths(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET))
+    num_intrusion_paths = len(
+        intrusion_paths(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
+    )
     shortest_hops = len(shortest.hosts) - 1 if shortest is not None else 0
     cheapest_hops = len(cheapest.hosts) - 1 if cheapest is not None else 0
-    shortest_hosts = " → ".join(shortest.hosts) if shortest is not None else "unreachable"
-    cheapest_hosts = " → ".join(cheapest.hosts) if cheapest is not None else "unreachable"
-    success = path_success_probability(DEFAULT_NETWORK, shortest) if shortest is not None else 0.0
+    shortest_hosts = (
+        " → ".join(shortest.hosts) if shortest is not None else "unreachable"
+    )
+    cheapest_hosts = (
+        " → ".join(cheapest.hosts) if cheapest is not None else "unreachable"
+    )
+    success = (
+        path_success_probability(DEFAULT_NETWORK, shortest)
+        if shortest is not None
+        else 0.0
+    )
     legacy_pivot = "legacy_ldap" in (cheapest.hosts if cheapest is not None else ())
-    weights = " / ".join(f"{EXPOSURE_WEIGHTS[name]:.2f}" for name in ("age", "patch", "protocol", "surface"))
-    scales = " / ".join(f"{EXPOSURE_SCALES[name]:.0f}" for name in ("age_years", "protocol_era", "open_services"))
+    weights = " / ".join(
+        f"{EXPOSURE_WEIGHTS[name]:.2f}"
+        for name in ("age", "patch", "protocol", "surface")
+    )
+    scales = " / ".join(
+        f"{EXPOSURE_SCALES[name]:.0f}"
+        for name in ("age_years", "protocol_era", "open_services")
+    )
 
     return {
         "SILVA_FILM": str(paper.get("film", "skyfall")),
@@ -215,7 +245,9 @@ def generate_variables(
         "SILVA_BASE_SURVIVAL": f"{DEFAULT_BASE_SURVIVAL:.1f}",
         "SILVA_CONTAINMENT_HOPS": str(DEFAULT_CONTAINMENT_HOPS),
         "SILVA_BURST_DETECTED": "yes" if traffic.burst_detected else "no",
-        "SILVA_ALARM_INDEX": str(traffic.cusum_alarm_index) if traffic.cusum_alarm_index is not None else "none",
+        "SILVA_ALARM_INDEX": str(traffic.cusum_alarm_index)
+        if traffic.cusum_alarm_index is not None
+        else "none",
         "SILVA_BEST_CHANGE_POINT": str(traffic.best_change_point),
         "SILVA_EXFIL_WINDOW": f"{EXFIL_WINDOW[0]}–{EXFIL_WINDOW[1]}",
         "SILVA_TRAFFIC_SAMPLES": str(len(DEFAULT_TRAFFIC)),
@@ -225,10 +257,14 @@ def generate_variables(
         "SILVA_CUSUM_H": f"{DEFAULT_CUSUM_H:.1f}",
         "SILVA_MAX_CUSUM": f"{traffic.max_cusum:.1f}",
         "SILVA_NUM_FLOW_NODES": str(len(DEFAULT_FLOW_NETWORK.nodes)),
-        "SILVA_NUM_FLOW_EDGES": str(sum(len(v) for v in DEFAULT_FLOW_NETWORK.edges.values())),
+        "SILVA_NUM_FLOW_EDGES": str(
+            sum(len(v) for v in DEFAULT_FLOW_NETWORK.edges.values())
+        ),
         "SILVA_MAX_FLOW": f"{exfil['max_flow']:.1f}",
         "SILVA_MIN_CUT_VALUE": f"{exfil['min_cut_value']:.1f}",
-        "SILVA_SEVERANCE": ", ".join(exfil["severance"]) if exfil["severance"] else "none",
+        "SILVA_SEVERANCE": ", ".join(exfil["severance"])
+        if exfil["severance"]
+        else "none",
         "SILVA_FLEET_SIZE": str(fleet.fleet_size),
         "SILVA_MEAN_EXPOSURE": f"{fleet.mean_exposure:.2f}",
         "SILVA_MAX_EXPOSURE": f"{fleet.max_exposure:.2f}",
@@ -282,8 +318,16 @@ def resolve_manuscript_tree(
     Returns:
         The output directory and the sorted list of resolved file names.
     """
-    manuscript_dir = Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "docs/manuscript"
-    output_dir = Path(output_dir) if output_dir is not None else PACKAGE_ROOT / "output" / "manuscript"
+    manuscript_dir = (
+        Path(manuscript_dir)
+        if manuscript_dir is not None
+        else PACKAGE_ROOT / "docs/manuscript"
+    )
+    output_dir = (
+        Path(output_dir)
+        if output_dir is not None
+        else PACKAGE_ROOT / "output" / "manuscript"
+    )
     resolved: list[str] = []
     for source in sorted(manuscript_dir.glob("[0-9][0-9]_*.md")):
         text = source.read_text(encoding="utf-8")
@@ -291,7 +335,9 @@ def resolve_manuscript_tree(
             text = text.replace("{{" + token + "}}", value)
         unresolved = sorted(set(_TOKEN_RE.findall(text)))
         if unresolved and strict:
-            raise ValueError(f"unresolved manuscript tokens in {source.name}: {unresolved}")
+            raise ValueError(
+                f"unresolved manuscript tokens in {source.name}: {unresolved}"
+            )
         output_dir.mkdir(parents=True, exist_ok=True)
         (output_dir / source.name).write_text(text, encoding="utf-8")
         resolved.append(source.name)

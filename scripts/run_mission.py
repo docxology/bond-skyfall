@@ -17,6 +17,7 @@ thin orchestrator, and swallowing a domain traceback would hide the defect.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -25,10 +26,10 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from bond_api.protocol import ReconRequest  # noqa: E402
-from bond_api.serialization import to_json  # noqa: E402
+from bond_api.protocol import ReconRequest
+from bond_api.serialization import to_dict
 
-from skyfall.mission import MissionProvider  # noqa: E402
+from skyfall.mission import MissionProvider
 
 _PHASES = ("brief", "recon", "plan", "execute", "debrief", "all")
 
@@ -40,7 +41,9 @@ def main() -> int:
     args = parser.parse_args()
 
     provider = MissionProvider()
-    request = ReconRequest(goal="assess SILVA's combined cyber, legacy, and estate threat")
+    request = ReconRequest(
+        goal="assess SILVA's combined cyber, legacy, and estate threat"
+    )
 
     brief = provider.brief()
     report = provider.recon(request)
@@ -54,16 +57,24 @@ def main() -> int:
             "phase": args.phase,
         }
         if args.phase in ("brief", "all"):
-            payload["brief"] = {"codename": brief.codename, "objectives": list(brief.objectives)}
+            payload["brief"] = {
+                "codename": brief.codename,
+                "objectives": list(brief.objectives),
+            }
         if args.phase in ("recon", "all"):
-            payload["recon"] = {"findings": [{"label": f.label} for f in report.findings]}
+            payload["recon"] = {
+                "findings": [{"label": f.label} for f in report.findings]
+            }
         if args.phase in ("plan", "all"):
             payload["plan"] = {"steps": [s.name for s in plan.steps]}
         if args.phase in ("execute", "all"):
-            payload["outcome"] = to_json(outcome)
+            payload["outcome"] = to_dict(outcome)
         if args.phase in ("debrief", "all"):
             payload["debrief"] = {"lessons": list(debrief.lessons)}
-        print(to_json({"result": payload}))
+        # ``to_dict`` produces the tagged wire encoding for the outcome, which
+        # the protocol serializer refuses to re-encode as a nested payload
+        # dict; the envelope itself is plain JSON, so emit it directly.
+        print(json.dumps({"result": payload}, sort_keys=True, indent=2))
         return 0
 
     print(f"Film: {brief.film} ({brief.codename})")

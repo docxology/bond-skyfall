@@ -32,20 +32,20 @@ from dataclasses import dataclass
 from typing import Any
 
 __all__ = [
-    "Vulnerability",
-    "ScheduleEntry",
+    "DEFAULT_DAILY_BUDGET",
+    "DEFAULT_HORIZON_DAYS",
+    "DEFAULT_SYSTEM_DISCOUNT",
+    "DEFAULT_VULNERABILITIES",
     "PatchSummary",
-    "fleet_exposure",
-    "schedule_patches",
-    "schedule_patches_coupled",
-    "exposure_with_schedule",
-    "reduction",
+    "ScheduleEntry",
+    "Vulnerability",
     "analyze_patch_schedule",
     "analyze_patch_schedule_coupled",
-    "DEFAULT_VULNERABILITIES",
-    "DEFAULT_HORIZON_DAYS",
-    "DEFAULT_DAILY_BUDGET",
-    "DEFAULT_SYSTEM_DISCOUNT",
+    "exposure_with_schedule",
+    "fleet_exposure",
+    "reduction",
+    "schedule_patches",
+    "schedule_patches_coupled",
 ]
 
 
@@ -154,7 +154,9 @@ def schedule_patches(
         for vuln in ordered:
             if budget_left < vuln.patch_effort:
                 continue
-            entries.append(ScheduleEntry(day=day, vuln_id=vuln.vuln_id, system_id=vuln.system_id))
+            entries.append(
+                ScheduleEntry(day=day, vuln_id=vuln.vuln_id, system_id=vuln.system_id)
+            )
             del pending[vuln.vuln_id]
             budget_left -= vuln.patch_effort
     return tuple(entries)
@@ -224,7 +226,9 @@ def schedule_patches_coupled(
                 cost = vuln.patch_effort
             if budget_left < cost:
                 continue
-            entries.append(ScheduleEntry(day=day, vuln_id=vuln.vuln_id, system_id=vuln.system_id))
+            entries.append(
+                ScheduleEntry(day=day, vuln_id=vuln.vuln_id, system_id=vuln.system_id)
+            )
             del pending[vuln.vuln_id]
             patched_systems.add(vuln.system_id)
             budget_left -= cost
@@ -254,7 +258,9 @@ def analyze_patch_schedule_coupled(
         daily_budget = DEFAULT_DAILY_BUDGET
     if system_discount is None:
         system_discount = DEFAULT_SYSTEM_DISCOUNT
-    entries = schedule_patches_coupled(vulnerabilities, horizon_days, daily_budget, system_discount=system_discount)
+    entries = schedule_patches_coupled(
+        vulnerabilities, horizon_days, daily_budget, system_discount=system_discount
+    )
     summary = reduction(vulnerabilities, entries, horizon_days)
     return {
         "schedule": [(e.day, e.vuln_id, e.system_id) for e in entries],

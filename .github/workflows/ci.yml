@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    name: Test, lint, type, preflight, and manuscript gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version-file: .python-version
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --extra dev
+
+      - name: Tests with coverage floor
+        run: uv run pytest tests/ --cov=src --cov-fail-under=90
+
+      - name: Lint
+        run: uv run ruff check src/ scripts/ tests/
+
+      - name: Format check
+        run: uv run ruff format --check src/ scripts/ tests/
+
+      - name: Type check
+        run: uv run mypy src/ scripts/
+
+      - name: Protocol preflight
+        run: uv run python scripts/00_preflight.py skyfall
+
+      - name: Hydrate manuscript and render figures
+        run: |
+          uv run python scripts/z_generate_manuscript_variables.py \
+            --output-dir "$RUNNER_TEMP/skyfall-output"

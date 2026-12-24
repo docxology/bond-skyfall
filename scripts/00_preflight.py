@@ -19,8 +19,8 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from bond_api.discovery import load_provider  # noqa: E402
-from bond_api.protocol import protocol_surface  # noqa: E402
+from bond_api.discovery import load_provider
+from bond_api.protocol import protocol_surface
 
 
 def main() -> int:

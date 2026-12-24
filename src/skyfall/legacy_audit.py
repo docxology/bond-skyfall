@@ -23,15 +23,15 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 __all__ = [
-    "LegacySystem",
-    "FleetAudit",
-    "exposure_score",
-    "audit_fleet",
-    "prioritize_remediation",
-    "risk_factors",
+    "EXPOSURE_SCALES",
     "EXPOSURE_THRESHOLDS",
     "EXPOSURE_WEIGHTS",
-    "EXPOSURE_SCALES",
+    "FleetAudit",
+    "LegacySystem",
+    "audit_fleet",
+    "exposure_score",
+    "prioritize_remediation",
+    "risk_factors",
 ]
 
 #: Linear weights of the four exposure factors. Named (rather than inlined at
@@ -145,7 +145,9 @@ def exposure_score(system: LegacySystem) -> float:
         A score in ``[0, 1]``, rounded to four decimal places.
     """
     factors = risk_factors(system)
-    return round(sum(EXPOSURE_WEIGHTS[name] * value for name, value in factors.items()), 4)
+    return round(
+        sum(EXPOSURE_WEIGHTS[name] * value for name, value in factors.items()), 4
+    )
 
 
 @dataclass(frozen=True)
@@ -237,7 +239,9 @@ def _worst_reduction(system: LegacySystem) -> float:
     return max(EXPOSURE_WEIGHTS[name] * value for name, value in factors.items())
 
 
-def prioritize_remediation(systems: Iterable[LegacySystem], budget: int | None = None) -> tuple[RemediationAction, ...]:
+def prioritize_remediation(
+    systems: Iterable[LegacySystem], budget: int | None = None
+) -> tuple[RemediationAction, ...]:
     """Rank systems by greatest risk-reduction-per-effort.
 
     Each pass picks the system whose dominant risk factor offers the largest
@@ -265,9 +269,15 @@ def prioritize_remediation(systems: Iterable[LegacySystem], budget: int | None =
         # the *whole* id; the previous ``-ord(id[0])`` key only compared the
         # first character, so ids sharing a first letter tied and the winner
         # fell out of dict insertion order.
-        chosen = min(remaining.values(), key=lambda s: (-_worst_reduction(s), s.system_id))
+        chosen = min(
+            remaining.values(), key=lambda s: (-_worst_reduction(s), s.system_id)
+        )
         reduction = _worst_reduction(chosen)
-        actions.append(RemediationAction(system_id=chosen.system_id, risk_reduction=round(reduction, 4)))
+        actions.append(
+            RemediationAction(
+                system_id=chosen.system_id, risk_reduction=round(reduction, 4)
+            )
+        )
         del remaining[chosen.system_id]
         count += 1
     return tuple(actions)

@@ -7,7 +7,7 @@
 - **Package version**: {{SILVA_VERSION}} · mission version {{SILVA_MISSION_VERSION}}
 - **Deterministic seed**: {{SILVA_SEED}}
 - **Python**: {{PYTHON_VERSION}} · build date {{SILVA_BUILD_DATE}} (declared in
-  `manuscript/config.yaml`, not read from the clock)
+  `docs/manuscript/config.yaml`, not read from the clock)
 
 ## Scenario configuration
 

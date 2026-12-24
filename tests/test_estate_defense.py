@@ -17,8 +17,8 @@ from skyfall.estate_defense import (
     IslandTopology,
     betweenness_centrality,
     choke_points,
-    defense_coverage,
     default_island,
+    defense_coverage,
     estate_defense_plan,
     island_topology,
 )
@@ -60,6 +60,14 @@ class TestIslandTopology:
         assert len(topo.reachable) == 9
         assert topo.corridor_length == 4
 
+    def test_hideout_tie_breaks_to_lexicographically_smallest(self) -> None:
+        # Entering a 3x3 open grid at the centre leaves all four corners at
+        # equal distance; the documented tie-break picks the smallest cell.
+        g = IslandGrid(width=3, height=3, cell=(True,) * 9, entry=(1, 1))
+        topo = island_topology(g)
+        assert topo.corridor_length == 2
+        assert topo.hideout == (0, 0)
+
     def test_disconnected(self) -> None:
         g = IslandGrid(width=2, height=2, cell=(True, False, False, True), entry=(0, 0))
         topo = island_topology(g)
@@ -67,7 +75,13 @@ class TestIslandTopology:
 
     def test_validation_empty_reachable(self) -> None:
         with pytest.raises(ValueError):
-            IslandTopology(island=default_island(), reachable=(), perimeter=0, hideout=(0, 0), corridor_length=0)
+            IslandTopology(
+                island=default_island(),
+                reachable=(),
+                perimeter=0,
+                hideout=(0, 0),
+                corridor_length=0,
+            )
 
 
 class TestEstateGraph:
@@ -139,7 +153,12 @@ class TestDefense:
             estate_defense_plan(DEFAULT_ESTATE, ("",))
 
     def test_coverage_empty_plan(self) -> None:
-        assert defense_coverage(DefensePlan(assigned={}, covered=(), uncovered=(), defenders_used=0)) == 0.0
+        assert (
+            defense_coverage(
+                DefensePlan(assigned={}, covered=(), uncovered=(), defenders_used=0)
+            )
+            == 0.0
+        )
 
     def test_covered_uncovered_sorting(self) -> None:
         plan = estate_defense_plan(DEFAULT_ESTATE, ("Mallory",))
@@ -221,7 +240,9 @@ class TestBetweenness:
         assert a == b
 
     def test_two_node_graph_has_no_betweenness(self) -> None:
-        g = EstateGraph(positions={"a": (0, 0), "b": (1, 0)}, roads={"a": ("b",), "b": ("a",)})
+        g = EstateGraph(
+            positions={"a": (0, 0), "b": (1, 0)}, roads={"a": ("b",), "b": ("a",)}
+        )
         assert betweenness_centrality(g) == {"a": 0.0, "b": 0.0}
 
 
