@@ -27,15 +27,15 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 __all__ = [
-    "IslandGrid",
-    "EstateGraph",
-    "island_topology",
-    "choke_points",
-    "betweenness_centrality",
-    "estate_defense_plan",
-    "defense_coverage",
-    "default_island",
     "DEFAULT_ESTATE",
+    "EstateGraph",
+    "IslandGrid",
+    "betweenness_centrality",
+    "choke_points",
+    "default_island",
+    "defense_coverage",
+    "estate_defense_plan",
+    "island_topology",
 ]
 
 
@@ -94,7 +94,9 @@ class IslandTopology:
 
     def __post_init__(self) -> None:
         if not self.reachable:
-            raise ValueError("island topology must have at least the entry cell reachable")
+            raise ValueError(
+                "island topology must have at least the entry cell reachable"
+            )
 
 
 def island_topology(island: IslandGrid) -> IslandTopology:
@@ -128,7 +130,8 @@ def island_topology(island: IslandGrid) -> IslandTopology:
                 dist[nxt] = dist[cell] + 1
                 queue.append(nxt)
     reachable = tuple(sorted(visited))
-    hideout = max(dist, key=lambda c: (dist[c], c))
+    farthest = max(dist.values())
+    hideout = min(cell for cell, distance in dist.items() if distance == farthest)
     return IslandTopology(
         island=island,
         reachable=reachable,
@@ -164,7 +167,9 @@ class EstateGraph:
                 if b not in self.positions:
                     raise ValueError(f"road destination {b!r} is not a known position")
                 if a not in self.roads.get(b, ()):
-                    raise ValueError(f"road {a!r} -> {b!r} is not mirrored by {b!r} -> {a!r}")
+                    raise ValueError(
+                        f"road {a!r} -> {b!r} is not mirrored by {b!r} -> {a!r}"
+                    )
 
     def neighbours(self, node: str) -> tuple[str, ...]:
         """Return the connected positions of ``node`` (empty if unknown)."""
@@ -250,9 +255,12 @@ def choke_points(graph: EstateGraph) -> tuple[str, ...]:
                 par = parent[node]
                 if par is not None:
                     low[par] = min(low[par], low[node])
-                    if low[node] >= ids[par] and par not in is_artic:
-                        if par != root or children[par] > 1:
-                            is_artic.add(par)
+                    if (
+                        low[node] >= ids[par]
+                        and par not in is_artic
+                        and (par != root or children[par] > 1)
+                    ):
+                        is_artic.add(par)
         # Root is an articulation point iff it has > 1 DFS children.
         if children[root] > 1:
             is_artic.add(root)

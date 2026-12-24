@@ -10,7 +10,7 @@ Every metric in this manuscript is deterministic by construction:
   recorded solely in provenance.
 - **No wall clock anywhere in the artifacts**: no generated value is read from
   the clock. The build stamp `SILVA_BUILD_DATE` ({{SILVA_BUILD_DATE}}) is the
-  committed `paper.date` field of `manuscript/config.yaml`, so it changes only
+  committed `paper.date` field of `docs/manuscript/config.yaml`, so it changes only
   when someone edits and commits that file.
 
 Because of the last point the guarantee is byte-level, not merely
@@ -29,7 +29,7 @@ interpreter changes exactly that one field.
 | Byte-identical regeneration | `tests/test_manuscript_variables.py::TestRegenerationIsByteIdentical` | two full runs of the generator script, with real time passing between them, write byte-identical artifact trees, and no artifact contains a wall-clock instant |
 | No mocks | `rg -n 'MagicMock\|mocker\.patch\|unittest\.mock\|create_autospec' tests/` | no mock framework anywhere in the suite |
 | Protocol purity | `tests/test_mission.py::TestPureCoreIsolation` | a fresh subprocess importing every domain module leaves `bond_api` out of `sys.modules` |
-| Lint / types | `uv run ruff check src/ scripts/` · `uv run mypy src/` | style and type cleanliness on shipped code |
+| Lint / types | `uv run ruff check src/ scripts/ tests/` · `uv run mypy src/ scripts/` | style and type cleanliness on shipped code and tests |
 | Lineage | `rg -n "template[_]code_project" .` | no exemplar strings outside docs that explain the lineage |
 
 Rather than quoting a coverage percentage that would go stale the moment a line

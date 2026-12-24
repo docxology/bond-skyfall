@@ -37,13 +37,16 @@ uv run python scripts/z_generate_manuscript_variables.py
 Render the hydrated sections to a PDF with Pandoc and XeLaTeX:
 
 ```bash
-cd docs/manuscript
+uv run python scripts/z_generate_manuscript_variables.py
+cd output/manuscript
 pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
-  --metadata-file=config.yaml \
-  --citeproc --bibliography=references.bib \
+  --metadata-file=../../docs/manuscript/config.yaml \
+  --citeproc --bibliography=../../docs/manuscript/references.bib \
   [0-9][0-9]_*.md -o working-draft.pdf
 ```
 
-Prerequisites: Pandoc with `--citeproc`, a XeLaTeX installation, plus
-`config.yaml` and `references.bib` in this directory. Output:
-`docs/manuscript/working-draft.pdf`.
+Prerequisites: Pandoc with `--citeproc`, a XeLaTeX installation, plus the
+committed `docs/manuscript/config.yaml` and `docs/manuscript/references.bib`.
+The command runs from `output/manuscript/` so the hydrated sections and their
+`../../output/figures/*.png` image paths resolve. Output:
+`output/manuscript/working-draft.pdf`.

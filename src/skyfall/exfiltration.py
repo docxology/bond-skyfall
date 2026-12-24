@@ -33,15 +33,15 @@ from .cyber_ops import DEFAULT_NETWORK as _INTRUSION_NETWORK
 from .cyber_ops import Network as _CyberNetwork
 
 __all__ = [
+    "DEFAULT_FLOW_NETWORK",
+    "EXFIL_SINK",
+    "EXFIL_SOURCE",
+    "CutResult",
     "FlowNetwork",
     "FlowResult",
-    "CutResult",
     "edmonds_karp",
     "min_cut_edges",
     "severance_plan",
-    "DEFAULT_FLOW_NETWORK",
-    "EXFIL_SOURCE",
-    "EXFIL_SINK",
 ]
 
 
@@ -68,7 +68,9 @@ class FlowNetwork:
                     raise ValueError(f"edge destination {dst!r} is not a network node")
         for (src, dst), cap in self.capacity.items():
             if cap <= 0:
-                raise ValueError(f"capacity for ({src}, {dst}) must be positive, got {cap!r}")
+                raise ValueError(
+                    f"capacity for ({src}, {dst}) must be positive, got {cap!r}"
+                )
 
     def out_neighbours(self, node: str) -> tuple[str, ...]:
         """Return the deterministic out-neighbour order of ``node``."""

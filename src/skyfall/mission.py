@@ -48,8 +48,8 @@ from .estate_defense import (
     EstateGraph,
     IslandGrid,
     choke_points,
-    defense_coverage,
     default_island,
+    defense_coverage,
     estate_defense_plan,
     island_topology,
 )
@@ -84,12 +84,12 @@ from .traffic_analysis import (
 )
 
 __all__ = [
+    "DEFENDERS",
+    "PACKAGE_VERSION",
+    "REMEDIATION_BUDGET",
+    "SILVA_SEED",
     "MissionProvider",
     "register_gadgets",
-    "SILVA_SEED",
-    "PACKAGE_VERSION",
-    "DEFENDERS",
-    "REMEDIATION_BUDGET",
 ]
 
 #: Deterministic seed for provenance (no randomness is actually drawn).
@@ -175,8 +175,12 @@ def _scenario_payload(
     for name in sorted(estate.roads):
         lines.append(f"estate_road|{name}|{','.join(estate.roads[name])}")
 
-    lines.append(f"island|{island.width}|{island.height}|{island.entry[0]}|{island.entry[1]}")
-    lines.append("island_cells|" + "".join("1" if passable else "0" for passable in island.cell))
+    lines.append(
+        f"island|{island.width}|{island.height}|{island.entry[0]}|{island.entry[1]}"
+    )
+    lines.append(
+        "island_cells|" + "".join("1" if passable else "0" for passable in island.cell)
+    )
 
     lines.append("flow_nodes|" + ",".join(flow_network.nodes))
     for src in sorted(flow_network.edges):
@@ -253,7 +257,7 @@ def _input_hash(network: Network = DEFAULT_NETWORK) -> str:
     return sha256(_default_scenario_payload(network).encode("utf-8")).hexdigest()
 
 
-class MissionProvider:  # noqa: N801 — class name fixed by the discovery contract
+class MissionProvider:
     """BOND-API mission provider for the skyfall (SILVA) film.
 
     Every stage is deterministic and backed by the pure domain modules; the
@@ -289,15 +293,40 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
                 "plan the Skyfall estate defense from its choke points",
             ),
             assets=(
-                Asset(kind="network", name="mi6_hq", payload={"nodes": len(self._network.nodes)}),
-                Asset(kind="fleet", name="legacy_systems", payload={"size": len(default_legacy_fleet())}),
-                Asset(kind="graph", name="estate", payload={"positions": len(DEFAULT_ESTATE.positions)}),
-                Asset(kind="flow", name="exfil_network", payload={"nodes": len(DEFAULT_FLOW_NETWORK.nodes)}),
-                Asset(kind="vulnerabilities", name="patch_backlog", payload={"count": len(DEFAULT_VULNERABILITIES)}),
+                Asset(
+                    kind="network",
+                    name="mi6_hq",
+                    payload={"nodes": len(self._network.nodes)},
+                ),
+                Asset(
+                    kind="fleet",
+                    name="legacy_systems",
+                    payload={"size": len(default_legacy_fleet())},
+                ),
+                Asset(
+                    kind="graph",
+                    name="estate",
+                    payload={"positions": len(DEFAULT_ESTATE.positions)},
+                ),
+                Asset(
+                    kind="flow",
+                    name="exfil_network",
+                    payload={"nodes": len(DEFAULT_FLOW_NETWORK.nodes)},
+                ),
+                Asset(
+                    kind="vulnerabilities",
+                    name="patch_backlog",
+                    payload={"count": len(DEFAULT_VULNERABILITIES)},
+                ),
             ),
             constraints=(
-                Constraint(kind="determinism", detail="fixed seed, no random draws, no external calls"),
-                Constraint(kind="purity", detail="domain modules must not import bond-api"),
+                Constraint(
+                    kind="determinism",
+                    detail="fixed seed, no random draws, no external calls",
+                ),
+                Constraint(
+                    kind="purity", detail="domain modules must not import bond-api"
+                ),
             ),
         )
 
@@ -315,12 +344,18 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
                     label="exfil_window",
                     detail=f"burst window hours {EXFIL_WINDOW[0]}-{EXFIL_WINDOW[1]}",
                 ),
-                Finding(label="fleet", detail=f"{len(default_legacy_fleet())} legacy systems to audit"),
+                Finding(
+                    label="fleet",
+                    detail=f"{len(default_legacy_fleet())} legacy systems to audit",
+                ),
                 Finding(
                     label="patch_backlog",
                     detail=f"{len(DEFAULT_VULNERABILITIES)} known vulnerabilities",
                 ),
-                Finding(label="estate", detail=f"{len(choke_points(DEFAULT_ESTATE))} estate choke points"),
+                Finding(
+                    label="estate",
+                    detail=f"{len(choke_points(DEFAULT_ESTATE))} estate choke points",
+                ),
                 Finding(label="goal", detail=request.goal),
             )
         )
@@ -334,13 +369,31 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
                     action="simulate_intrusion",
                     params={"entry": DEFAULT_ENTRY, "target": DEFAULT_TARGET},
                 ),
-                Step(name="detection", action="analyze_traffic", params={"window": list(EXFIL_WINDOW)}),
                 Step(
-                    name="severance", action="analyze_exfiltration", params={"source": EXFIL_SOURCE, "sink": EXFIL_SINK}
+                    name="detection",
+                    action="analyze_traffic",
+                    params={"window": list(EXFIL_WINDOW)},
                 ),
-                Step(name="legacy_audit", action="audit_fleet", params={"size": len(default_legacy_fleet())}),
-                Step(name="patch_schedule", action="analyze_patch_schedule", params={"budget": DEFAULT_DAILY_BUDGET}),
-                Step(name="estate_defense", action="estate_defense_plan", params={"defenders": len(DEFENDERS)}),
+                Step(
+                    name="severance",
+                    action="analyze_exfiltration",
+                    params={"source": EXFIL_SOURCE, "sink": EXFIL_SINK},
+                ),
+                Step(
+                    name="legacy_audit",
+                    action="audit_fleet",
+                    params={"size": len(default_legacy_fleet())},
+                ),
+                Step(
+                    name="patch_schedule",
+                    action="analyze_patch_schedule",
+                    params={"budget": DEFAULT_DAILY_BUDGET},
+                ),
+                Step(
+                    name="estate_defense",
+                    action="estate_defense_plan",
+                    params={"defenders": len(DEFENDERS)},
+                ),
             )
         )
 
@@ -371,7 +424,9 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
 
         # Legacy: full fleet audit and a prioritized remediation budget.
         fleet = audit_fleet(default_legacy_fleet().values())
-        remediation = prioritize_remediation(default_legacy_fleet().values(), budget=REMEDIATION_BUDGET)
+        remediation = prioritize_remediation(
+            default_legacy_fleet().values(), budget=REMEDIATION_BUDGET
+        )
 
         # Maintenance: greedy patch schedule under the daily budget.
         patches = analyze_patch_schedule()
@@ -452,7 +507,9 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
             "deterministic provenance is mandatory for audit trust",
         ]
         if coverage < 1.0:
-            lessons.append("estate is under-defended: some choke points remain uncovered")
+            lessons.append(
+                "estate is under-defended: some choke points remain uncovered"
+            )
         if not detection.get("burst_detected", False):
             lessons.append("traffic detector failed to raise — burst undetected")
         if patches.get("reduction_ratio", 0.0) < 0.5:
@@ -473,7 +530,9 @@ def register_gadgets(registry: GadgetRegistry) -> None:
     registry.register(
         "skyfall",
         {
-            "intrusion_analyzer": lambda: shortest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET),
+            "intrusion_analyzer": lambda: shortest_intrusion_path(
+                DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET
+            ),
             "traffic_detector": lambda: analyze_traffic(),
             "severance_planner": lambda: analyze_exfiltration(),
             "legacy_auditor": lambda: audit_fleet(default_legacy_fleet().values()),

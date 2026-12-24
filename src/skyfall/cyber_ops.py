@@ -36,20 +36,20 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 __all__ = [
-    "Network",
-    "Node",
-    "IntrusionPath",
-    "build_network",
-    "intrusion_paths",
-    "shortest_intrusion_path",
-    "cheapest_intrusion_path",
-    "path_success_probability",
-    "simulate_intrusion",
-    "DEFAULT_NETWORK",
-    "DEFAULT_ENTRY",
-    "DEFAULT_TARGET",
     "DEFAULT_BASE_SURVIVAL",
     "DEFAULT_CONTAINMENT_HOPS",
+    "DEFAULT_ENTRY",
+    "DEFAULT_NETWORK",
+    "DEFAULT_TARGET",
+    "IntrusionPath",
+    "Network",
+    "Node",
+    "build_network",
+    "cheapest_intrusion_path",
+    "intrusion_paths",
+    "path_success_probability",
+    "shortest_intrusion_path",
+    "simulate_intrusion",
 ]
 
 #: Baseline per-hop survival probability before exposure discounting. Named so
@@ -98,7 +98,9 @@ class Network:
     def __post_init__(self) -> None:
         for name, node in self.nodes.items():
             if name != node.name:
-                raise ValueError(f"network node key {name!r} does not match Node.name {node.name!r}")
+                raise ValueError(
+                    f"network node key {name!r} does not match Node.name {node.name!r}"
+                )
         for src, dsts in self.edges.items():
             if src not in self.nodes:
                 raise ValueError(f"edge source {src!r} is not a known node")
@@ -107,7 +109,9 @@ class Network:
                     raise ValueError(f"edge destination {dst!r} is not a known node")
         for (src, dst), cost in self.edge_cost.items():
             if cost <= 0:
-                raise ValueError(f"edge cost for ({src}, {dst}) must be positive, got {cost!r}")
+                raise ValueError(
+                    f"edge cost for ({src}, {dst}) must be positive, got {cost!r}"
+                )
 
     def neighbours(self, node: str) -> tuple[str, ...]:
         """Return the ordered out-neighbours of ``node`` (empty if unknown)."""
@@ -197,7 +201,9 @@ def intrusion_paths(network: Network, entry: str, target: str) -> list[Intrusion
     return paths
 
 
-def shortest_intrusion_path(network: Network, entry: str, target: str) -> IntrusionPath | None:
+def shortest_intrusion_path(
+    network: Network, entry: str, target: str
+) -> IntrusionPath | None:
     """Return a minimum-hop path from ``entry`` to ``target`` (breadth-first).
 
     Any shortest path satisfies the mission's core reachability question; the
@@ -236,7 +242,9 @@ def shortest_intrusion_path(network: Network, entry: str, target: str) -> Intrus
     return IntrusionPath(hosts=tuple(reversed(hosts)))
 
 
-def cheapest_intrusion_path(network: Network, entry: str, target: str) -> IntrusionPath | None:
+def cheapest_intrusion_path(
+    network: Network, entry: str, target: str
+) -> IntrusionPath | None:
     """Return the minimum-difficulty path under per-edge traversal costs.
 
     Uses Dijkstra's algorithm on the directed graph with

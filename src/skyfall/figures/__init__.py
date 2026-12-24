@@ -20,7 +20,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 from ..estate_defense import (
     DEFAULT_ESTATE,
@@ -37,10 +37,10 @@ from ..traffic_analysis import (
 )
 
 __all__ = [
-    "render_estate_defense_figure",
-    "render_traffic_figure",
     "DEFAULT_FIGURE_OUTPUT",
     "DEFAULT_TRAFFIC_FIGURE_OUTPUT",
+    "render_estate_defense_figure",
+    "render_traffic_figure",
 ]
 
 
@@ -85,10 +85,20 @@ def render_estate_defense_figure(
     # Draw choke points prominently in red with their defender label.
     for name in points:
         x, y = graph.positions[name]
-        ax.scatter([x], [y], s=320, color="#dc2626", zorder=3, edgecolor="#7f1d1d", linewidth=1.5)
+        ax.scatter(
+            [x],
+            [y],
+            s=320,
+            color="#dc2626",
+            zorder=3,
+            edgecolor="#7f1d1d",
+            linewidth=1.5,
+        )
         defender = plan.assigned.get(name, "")
         label = f"{name}\n[{defender}]" if defender else f"{name}\n[UNCOVERED]"
-        ax.text(x, y + 0.3, label, ha="center", fontsize=8, color="#7f1d1d", weight="bold")
+        ax.text(
+            x, y + 0.3, label, ha="center", fontsize=8, color="#7f1d1d", weight="bold"
+        )
 
     ax.set_title(
         f"Skyfall Estate Defense — {len(points)} choke points, "
@@ -126,7 +136,12 @@ def defense_coverage_fraction(plan: object) -> float:
 
 
 def _default_output_path() -> Path:
-    return Path(__file__).resolve().parents[3] / "output" / "figures" / "estate_defense.png"
+    return (
+        Path(__file__).resolve().parents[3]
+        / "output"
+        / "figures"
+        / "estate_defense.png"
+    )
 
 
 def render_traffic_figure(
@@ -181,7 +196,9 @@ def render_traffic_figure(
     ax.grid(True, linestyle=":", alpha=0.4)
     fig.tight_layout()
 
-    path = Path(output_path) if output_path is not None else _default_traffic_output_path()
+    path = (
+        Path(output_path) if output_path is not None else _default_traffic_output_path()
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=110)
     plt.close(fig)
@@ -189,7 +206,12 @@ def render_traffic_figure(
 
 
 def _default_traffic_output_path() -> Path:
-    return Path(__file__).resolve().parents[3] / "output" / "figures" / "traffic_detection.png"
+    return (
+        Path(__file__).resolve().parents[3]
+        / "output"
+        / "figures"
+        / "traffic_detection.png"
+    )
 
 
 #: Canonical default output location for the flagship figure.

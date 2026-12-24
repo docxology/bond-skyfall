@@ -105,29 +105,45 @@ class TestGenerateVariables:
 
 class TestResolveTree:
     def test_resolve_writes_outputs(self, tmp_path: Path) -> None:
-        from skyfall.manuscript_variables import generate_variables, resolve_manuscript_tree
+        from skyfall.manuscript_variables import (
+            generate_variables,
+            resolve_manuscript_tree,
+        )
 
         manu_dir = tmp_path / "manuscript"
         manu_dir.mkdir()
-        (manu_dir / "00_abstract.md").write_text("Film: {{SILVA_FILM}} codename {{SILVA_CODENAME}}", encoding="utf-8")
-        (manu_dir / "SYNTAX.md").write_text("guide with {{LITERAL}} kept", encoding="utf-8")  # sidecar not copied
+        (manu_dir / "00_abstract.md").write_text(
+            "Film: {{SILVA_FILM}} codename {{SILVA_CODENAME}}", encoding="utf-8"
+        )
+        (manu_dir / "SYNTAX.md").write_text(
+            "guide with {{LITERAL}} kept", encoding="utf-8"
+        )  # sidecar not copied
         out_dir = tmp_path / "out"
         variables = generate_variables(config_path=_write(tmp_path, _FAKE_CONFIG_OK))
-        result_dir, names = resolve_manuscript_tree(variables, manuscript_dir=manu_dir, output_dir=out_dir)
+        _, names = resolve_manuscript_tree(
+            variables, manuscript_dir=manu_dir, output_dir=out_dir
+        )
         assert names == ["00_abstract.md"]
         text = (out_dir / "00_abstract.md").read_text(encoding="utf-8")
         assert "skyfall" in text and "SILVA" in text
         assert "{{" not in text
 
     def test_strict_fails_on_unresolved(self, tmp_path: Path) -> None:
-        from skyfall.manuscript_variables import generate_variables, resolve_manuscript_tree
+        from skyfall.manuscript_variables import (
+            generate_variables,
+            resolve_manuscript_tree,
+        )
 
         manu_dir = tmp_path / "manuscript"
         manu_dir.mkdir()
-        (manu_dir / "01_intro.md").write_text("leftover {{UNKNOWN_TOKEN}}", encoding="utf-8")
+        (manu_dir / "01_intro.md").write_text(
+            "leftover {{UNKNOWN_TOKEN}}", encoding="utf-8"
+        )
         variables = generate_variables(config_path=_write(tmp_path, _FAKE_CONFIG_OK))
         with pytest.raises(ValueError):
-            resolve_manuscript_tree(variables, manuscript_dir=manu_dir, output_dir=tmp_path / "out")
+            resolve_manuscript_tree(
+                variables, manuscript_dir=manu_dir, output_dir=tmp_path / "out"
+            )
 
 
 def test_live_manuscript_token_cross_reference() -> None:
@@ -185,7 +201,12 @@ class TestResultsProseHasNoHandAuthoredMetrics:
     def test_no_bare_numerals_in_results_and_methodology(self) -> None:
         bare = re.compile(r"(?<![\w.:/{-])\d+(?:\.\d+)?(?![\w.}%-])")
         offenders: list[str] = []
-        for name in ("02_methodology.md", "03_results.md", "04_conclusion.md", "00_abstract.md"):
+        for name in (
+            "02_methodology.md",
+            "03_results.md",
+            "04_conclusion.md",
+            "00_abstract.md",
+        ):
             text = (PACKAGE_ROOT / "docs/manuscript" / name).read_text(encoding="utf-8")
             # Strip resolved-token placeholders, inline code, and math spans.
             text = re.sub(r"\{\{[A-Z0-9_]+\}\}", " ", text)
@@ -198,7 +219,9 @@ class TestResultsProseHasNoHandAuthoredMetrics:
                     if self._YEAR.match(match.group(0)):
                         continue
                     offenders.append(f"{name}: {match.group(0)!r} in {line.strip()!r}")
-        assert not offenders, "hand-authored numerals in manuscript prose:\n" + "\n".join(offenders)
+        assert not offenders, (
+            "hand-authored numerals in manuscript prose:\n" + "\n".join(offenders)
+        )
 
 
 class TestReachabilityGate:
@@ -224,7 +247,9 @@ class TestReachabilityGate:
         )
         from skyfall.manuscript_variables import require_reachable
 
-        require_reachable(shortest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET))
+        require_reachable(
+            shortest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
+        )
 
 
 class TestBuildStampIsCommittedNotClocked:
@@ -267,7 +292,9 @@ class TestBuildStampIsCommittedNotClocked:
         from skyfall.manuscript_variables import generate_variables
 
         instant = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}")
-        offenders = sorted(k for k, v in generate_variables().items() if instant.search(v))
+        offenders = sorted(
+            k for k, v in generate_variables().items() if instant.search(v)
+        )
         assert not offenders, f"wall-clock instants in generated variables: {offenders}"
 
 
@@ -296,13 +323,16 @@ class TestRegenerationIsByteIdentical:
             cwd=PACKAGE_ROOT,
             capture_output=True,
             text=True,
+            check=False,
         )
         assert result.returncode == 0, f"generator failed: {result.stderr}"
         return out_dir
 
     @staticmethod
     def _files(root: Path) -> list[str]:
-        return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+        return sorted(
+            p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()
+        )
 
     @classmethod
     def _digest(cls, root: Path) -> str:
@@ -323,16 +353,26 @@ class TestRegenerationIsByteIdentical:
         assert names, "generator wrote no artifacts — the comparison would be vacuous"
         assert names == self._files(second), "the two runs wrote different file sets"
 
-        differing = [n for n in names if (first / n).read_bytes() != (second / n).read_bytes()]
-        assert not differing, f"regeneration is not byte-identical; differing artifacts: {differing}"
+        differing = [
+            n for n in names if (first / n).read_bytes() != (second / n).read_bytes()
+        ]
+        assert not differing, (
+            f"regeneration is not byte-identical; differing artifacts: {differing}"
+        )
         assert self._digest(first) == self._digest(second)
 
-    def test_generated_artifacts_carry_no_wall_clock_instant(self, tmp_path: Path) -> None:
+    def test_generated_artifacts_carry_no_wall_clock_instant(
+        self, tmp_path: Path
+    ) -> None:
         out = self._generate(tmp_path / "run")
         offenders: list[str] = []
         for name in self._files(out):
             if not name.endswith((".md", ".json")):
                 continue
-            for match in self._WALL_CLOCK_INSTANT.finditer((out / name).read_text(encoding="utf-8")):
+            for match in self._WALL_CLOCK_INSTANT.finditer(
+                (out / name).read_text(encoding="utf-8")
+            ):
                 offenders.append(f"{name}: {match.group(0)!r}")
-        assert not offenders, "wall-clock instants persisted into artifacts:\n" + "\n".join(offenders)
+        assert not offenders, (
+            "wall-clock instants persisted into artifacts:\n" + "\n".join(offenders)
+        )

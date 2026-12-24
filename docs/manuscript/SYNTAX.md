@@ -12,7 +12,7 @@ Figures are referenced by `@fig:label` / `[@fig:label]` in prose and defined
 with a Pandoc image line including a `{#fig:label}` attribute:
 
 ```markdown
-![Skyfall estate choke-point defense plan](../output/figures/estate_defense.png){#fig:estate_defense}
+![Skyfall estate choke-point defense plan](../../output/figures/estate_defense.png){#fig:estate_defense}
 ```
 
 ## {{TOKEN}} protocol

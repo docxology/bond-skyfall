@@ -22,16 +22,32 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from skyfall.figures import render_estate_defense_figure, render_traffic_figure  # noqa: E402
-from skyfall.manuscript_variables import generate_variables, resolve_manuscript_tree  # noqa: E402
+from skyfall.figures import (
+    render_estate_defense_figure,
+    render_traffic_figure,
+)
+from skyfall.manuscript_variables import (
+    generate_variables,
+    resolve_manuscript_tree,
+)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--allow-draft", action="store_true", help="write even if tokens remain unresolved")
-    parser.add_argument("--config", default=None, help="path to docs/manuscript/config.yaml")
-    parser.add_argument("--manuscript-dir", default=None, help="manuscript source directory")
-    parser.add_argument("--output-dir", default=None, help="output directory (default: <root>/output)")
+    parser.add_argument(
+        "--allow-draft",
+        action="store_true",
+        help="write even if tokens remain unresolved",
+    )
+    parser.add_argument(
+        "--config", default=None, help="path to docs/manuscript/config.yaml"
+    )
+    parser.add_argument(
+        "--manuscript-dir", default=None, help="manuscript source directory"
+    )
+    parser.add_argument(
+        "--output-dir", default=None, help="output directory (default: <root>/output)"
+    )
     args = parser.parse_args()
 
     variables = generate_variables(config_path=args.config)
@@ -39,7 +55,9 @@ def main() -> int:
 
     variables_path = output_root / "data" / "manuscript_variables.json"
     variables_path.parent.mkdir(parents=True, exist_ok=True)
-    variables_path.write_text(json.dumps(variables, sort_keys=True, indent=2), encoding="utf-8")
+    variables_path.write_text(
+        json.dumps(variables, sort_keys=True, indent=2), encoding="utf-8"
+    )
 
     resolve_manuscript_tree(
         variables,
@@ -47,8 +65,12 @@ def main() -> int:
         output_dir=output_root / "manuscript",
         strict=not args.allow_draft,
     )
-    figure_path = render_estate_defense_figure(output_path=output_root / "figures" / "estate_defense.png")
-    traffic_path = render_traffic_figure(output_path=output_root / "figures" / "traffic_detection.png")
+    figure_path = render_estate_defense_figure(
+        output_path=output_root / "figures" / "estate_defense.png"
+    )
+    traffic_path = render_traffic_figure(
+        output_path=output_root / "figures" / "traffic_detection.png"
+    )
     print(f"Resolved {len(variables)} manuscript variables -> {variables_path}")
     print(f"Rendered estate-defense figure -> {figure_path}")
     print(f"Rendered traffic-detection figure -> {traffic_path}")

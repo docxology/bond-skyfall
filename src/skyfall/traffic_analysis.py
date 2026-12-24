@@ -33,20 +33,20 @@ import math
 from dataclasses import dataclass
 
 __all__ = [
-    "TrafficReport",
-    "periodic_baseline",
-    "detrend",
-    "baseline_statistics",
-    "cusum_series",
-    "cusum_detection",
-    "ewma_series",
-    "change_point_likelihood",
-    "DEFAULT_TRAFFIC",
     "DEFAULT_BASELINE_WINDOW",
-    "DEFAULT_PERIOD",
-    "DEFAULT_CUSUM_K",
     "DEFAULT_CUSUM_H",
+    "DEFAULT_CUSUM_K",
+    "DEFAULT_PERIOD",
+    "DEFAULT_TRAFFIC",
     "EXFIL_WINDOW",
+    "TrafficReport",
+    "baseline_statistics",
+    "change_point_likelihood",
+    "cusum_detection",
+    "cusum_series",
+    "detrend",
+    "ewma_series",
+    "periodic_baseline",
 ]
 
 
@@ -109,7 +109,9 @@ def detrend(
     """
     if not baseline:
         raise ValueError("baseline must not be empty")
-    return tuple(series[idx] - baseline[idx % len(baseline)] for idx in range(len(series)))
+    return tuple(
+        series[idx] - baseline[idx % len(baseline)] for idx in range(len(series))
+    )
 
 
 def baseline_statistics(series: tuple[float, ...], window: int) -> tuple[float, float]:
@@ -280,7 +282,11 @@ def _build_default_traffic() -> tuple[float, ...]:
         # Daily rhythm plus a small deterministic quasi-noise wobble (not RNG:
         # a fixed non-harmonic sinusoid, so the residual std is honest but the
         # series stays byte-reproducible).
-        value = 100.0 + 8.0 * math.sin(2.0 * math.pi * hour / 24.0) + 0.5 * math.sin(hour * 1.7)
+        value = (
+            100.0
+            + 8.0 * math.sin(2.0 * math.pi * hour / 24.0)
+            + 0.5 * math.sin(hour * 1.7)
+        )
         if 180 <= hour < 190:
             value += 45.0
         samples.append(value)

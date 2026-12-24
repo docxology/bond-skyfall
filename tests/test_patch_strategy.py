@@ -69,7 +69,9 @@ class TestSchedulePatches:
             assert entry.day >= by_id[entry.vuln_id].discovered_day
 
     def test_canonical_schedule_count(self) -> None:
-        entries = schedule_patches(DEFAULT_VULNERABILITIES, DEFAULT_HORIZON_DAYS, DEFAULT_DAILY_BUDGET)
+        entries = schedule_patches(
+            DEFAULT_VULNERABILITIES, DEFAULT_HORIZON_DAYS, DEFAULT_DAILY_BUDGET
+        )
         assert len(entries) == 12
         assert isinstance(entries[0], ScheduleEntry)
 
@@ -92,7 +94,9 @@ class TestExposureWithSchedule:
 
 class TestReduction:
     def test_canonical_reduction(self) -> None:
-        entries = schedule_patches(DEFAULT_VULNERABILITIES, DEFAULT_HORIZON_DAYS, DEFAULT_DAILY_BUDGET)
+        entries = schedule_patches(
+            DEFAULT_VULNERABILITIES, DEFAULT_HORIZON_DAYS, DEFAULT_DAILY_BUDGET
+        )
         summary = reduction(DEFAULT_VULNERABILITIES, entries, DEFAULT_HORIZON_DAYS)
         assert isinstance(summary, PatchSummary)
         assert summary.patched_count == 12
@@ -131,12 +135,16 @@ class TestScheduleCoupled:
         assert [(e.day, e.vuln_id) for e in base] == [(0, "A"), (1, "B")]
 
     def test_coupled_patches_second_same_day(self) -> None:
-        coupled = schedule_patches_coupled(self._two_on_one_system(), 10, 1.0, system_discount=0.5)
+        coupled = schedule_patches_coupled(
+            self._two_on_one_system(), 10, 1.0, system_discount=0.5
+        )
         assert [(e.day, e.vuln_id) for e in coupled] == [(0, "A"), (0, "B")]
 
     def test_schedules_differ(self) -> None:
         base = schedule_patches(self._two_on_one_system(), 10, 1.0)
-        coupled = schedule_patches_coupled(self._two_on_one_system(), 10, 1.0, system_discount=0.5)
+        coupled = schedule_patches_coupled(
+            self._two_on_one_system(), 10, 1.0, system_discount=0.5
+        )
         assert base != coupled
 
     def test_first_patch_always_full_cost(self) -> None:

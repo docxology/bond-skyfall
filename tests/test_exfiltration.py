@@ -180,13 +180,19 @@ class TestMinCutTheoremSweep:
         # indexed by edge position, and a fixed bitmask sweep over subsets.
         checked = 0
         for mask in range(1, 1 << len(candidate_edges)):
-            if bin(mask).count("1") != 5:
+            if mask.bit_count() != 5:
                 continue
-            capacity = {edge: float((idx % 3) + 1) for idx, edge in enumerate(candidate_edges) if mask & (1 << idx)}
+            capacity = {
+                edge: float((idx % 3) + 1)
+                for idx, edge in enumerate(candidate_edges)
+                if mask & (1 << idx)
+            }
             network = self._network(capacity)
             flow = edmonds_karp(network, "s", "t")
             cut = min_cut_edges(network, "s", "t")
-            assert cut.value == pytest.approx(flow.value), f"theorem violated on {capacity}"
+            assert cut.value == pytest.approx(flow.value), (
+                f"theorem violated on {capacity}"
+            )
             checked += 1
         # A vacuous sweep would pass trivially; pin the population size.
         assert checked == 462
@@ -238,16 +244,22 @@ class TestFlowTopologyDerived:
 
         nodes, edges = cyber_flow_topology(DEFAULT_NETWORK)
         assert "field_terminal" not in nodes
-        assert all("field_terminal" not in (u, v) for u, vs in edges.items() for v in vs)
+        assert all(
+            "field_terminal" not in (u, v) for u, vs in edges.items() for v in vs
+        )
 
     def test_new_intrusion_node_propagates_to_derived_topology(self) -> None:
         from skyfall.cyber_ops import DEFAULT_NETWORK, build_network
         from skyfall.exfiltration import cyber_flow_topology
 
         nodes = dict(DEFAULT_NETWORK.nodes)
-        nodes["rogue_box"] = __import__("skyfall.cyber_ops", fromlist=["Node"]).Node("rogue_box", "host", 0.5)
+        nodes["rogue_box"] = __import__("skyfall.cyber_ops", fromlist=["Node"]).Node(
+            "rogue_box", "host", 0.5
+        )
         edges = dict(DEFAULT_NETWORK.edges)
         edges["demarc"] = (*edges["demarc"], "rogue_box")
-        mutated = build_network(nodes=nodes.values(), edges=edges, edge_cost=DEFAULT_NETWORK.edge_cost)
+        mutated = build_network(
+            nodes=nodes.values(), edges=edges, edge_cost=DEFAULT_NETWORK.edge_cost
+        )
         m_nodes, _m_edges = cyber_flow_topology(mutated)
         assert "rogue_box" in m_nodes

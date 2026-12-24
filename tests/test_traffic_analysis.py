@@ -58,10 +58,12 @@ class TestPeriodicBaseline:
 
     def test_captures_daily_rhythm(self) -> None:
         # Pure sinusoid with 24h period => periodic baseline tracks it => low residual.
-        series = tuple(100.0 + 8.0 * math.sin(2.0 * math.pi * h / 24.0) for h in range(240))
+        series = tuple(
+            100.0 + 8.0 * math.sin(2.0 * math.pi * h / 24.0) for h in range(240)
+        )
         base = periodic_baseline(series, 168)
         residuals = detrend(series, base)
-        mean, std = baseline_statistics(residuals, 168)
+        _, std = baseline_statistics(residuals, 168)
         assert std < 1e-6
 
 
@@ -188,7 +190,9 @@ class TestMaxCusumIsTheSeriesPeak:
         )
 
         report = analyze_traffic()
-        periodic = periodic_baseline(DEFAULT_TRAFFIC, DEFAULT_BASELINE_WINDOW, DEFAULT_PERIOD)
+        periodic = periodic_baseline(
+            DEFAULT_TRAFFIC, DEFAULT_BASELINE_WINDOW, DEFAULT_PERIOD
+        )
         residuals = detrend(DEFAULT_TRAFFIC, periodic)
         mean, std = baseline_statistics(residuals, DEFAULT_BASELINE_WINDOW)
         pos, neg = cusum_series(residuals, mean, std, DEFAULT_CUSUM_K)

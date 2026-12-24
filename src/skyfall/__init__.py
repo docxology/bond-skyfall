@@ -43,9 +43,9 @@ from . import (
 
 __all__ = [
     "cyber_ops",
-    "legacy_audit",
     "estate_defense",
     "exfiltration",
+    "legacy_audit",
     "patch_strategy",
     "traffic_analysis",
 ]

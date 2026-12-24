@@ -20,6 +20,7 @@ def _run(*args: str, expect: int = 0) -> subprocess.CompletedProcess:
         cwd=ROOT,
         capture_output=True,
         text=True,
+        check=False,
     )
     assert result.returncode == expect, f"cmd failed: {args} -> {result.stderr}"
     return result
@@ -38,6 +39,10 @@ class TestRunMission:
         result = _run("run_mission.py", "all", "--json")
         payload = json.loads(result.stdout)
         assert payload["result"]["film"] == "skyfall"
+        outcome = payload["result"]["outcome"]
+        assert isinstance(outcome, dict)
+        assert "results" in outcome
+        assert "provenance" in outcome
 
     def test_invalid_phase_exits_2(self) -> None:
         result = subprocess.run(
@@ -45,6 +50,7 @@ class TestRunMission:
             cwd=ROOT,
             capture_output=True,
             text=True,
+            check=False,
         )
         assert result.returncode == 2
 
@@ -85,6 +91,7 @@ class TestGenerateManuscript:
             cwd=ROOT,
             capture_output=True,
             text=True,
+            check=False,
         )
         assert result.returncode != 0
         assert "unresolved" in result.stderr

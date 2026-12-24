@@ -39,11 +39,15 @@ class TestLegacySystem:
 
 class TestExposureScore:
     def test_well_patched_is_low(self) -> None:
-        s = LegacySystem("id", "n", age_years=3, patch_level=0.95, protocol_era=0, open_services=1)
+        s = LegacySystem(
+            "id", "n", age_years=3, patch_level=0.95, protocol_era=0, open_services=1
+        )
         assert exposure_score(s) < 0.3
 
     def test_ancient_unpatched_is_critical(self) -> None:
-        s = LegacySystem("id", "n", age_years=22, patch_level=0.05, protocol_era=3, open_services=6)
+        s = LegacySystem(
+            "id", "n", age_years=22, patch_level=0.05, protocol_era=3, open_services=6
+        )
         assert exposure_score(s) > 0.8
 
     def test_monotonic_in_unpatched(self) -> None:
@@ -75,7 +79,18 @@ class TestAuditFleet:
         assert fleet.risk() == "low"
 
     def test_tier_membership(self) -> None:
-        fleet = audit_fleet([LegacySystem("a", "n", age_years=1, patch_level=0.99, protocol_era=0, open_services=0)])
+        fleet = audit_fleet(
+            [
+                LegacySystem(
+                    "a",
+                    "n",
+                    age_years=1,
+                    patch_level=0.99,
+                    protocol_era=0,
+                    open_services=0,
+                )
+            ]
+        )
         assert fleet.tiers["low"] == ("a",)
         assert fleet.mean_exposure < 0.3
 
@@ -96,7 +111,9 @@ class TestRemediation:
         assert len(actions) == len(default_legacy_fleet())
 
     def test_effort_default_one(self) -> None:
-        (action,) = prioritize_remediation([LegacySystem("a", "n", patch_level=0.5)], budget=1)
+        (action,) = prioritize_remediation(
+            [LegacySystem("a", "n", patch_level=0.5)], budget=1
+        )
         assert action.effort == 1.0
 
 
@@ -107,7 +124,13 @@ class TestThresholds:
 
     def test_fleet_audit_dataclass(self) -> None:
         a = FleetAudit(
-            scores={}, tiers={}, tier_counts={}, mean_exposure=0.0, max_exposure=0.0, critical_count=0, fleet_size=0
+            scores={},
+            tiers={},
+            tier_counts={},
+            mean_exposure=0.0,
+            max_exposure=0.0,
+            critical_count=0,
+            fleet_size=0,
         )
         assert a.risk() == "low"
 
@@ -118,7 +141,9 @@ class TestRiskFactors:
     def test_factors_are_normalized(self) -> None:
         from skyfall.legacy_audit import risk_factors
 
-        system = LegacySystem("x", "X", age_years=100, patch_level=0.0, protocol_era=99, open_services=99)
+        system = LegacySystem(
+            "x", "X", age_years=100, patch_level=0.0, protocol_era=99, open_services=99
+        )
         factors = risk_factors(system)
         assert set(factors) == {"age", "patch", "protocol", "surface"}
         assert all(0.0 <= value <= 1.0 for value in factors.values())
@@ -128,7 +153,9 @@ class TestRiskFactors:
     def test_score_is_the_weighted_sum_of_the_factors(self) -> None:
         from skyfall.legacy_audit import EXPOSURE_WEIGHTS, risk_factors
 
-        system = LegacySystem("y", "Y", age_years=12, patch_level=0.4, protocol_era=2, open_services=3)
+        system = LegacySystem(
+            "y", "Y", age_years=12, patch_level=0.4, protocol_era=2, open_services=3
+        )
         factors = risk_factors(system)
         expected = round(sum(EXPOSURE_WEIGHTS[k] * v for k, v in factors.items()), 4)
         assert exposure_score(system) == expected
@@ -180,7 +207,14 @@ class TestRemediationTieBreak:
     @staticmethod
     def _twins(order: tuple[str, str]) -> tuple[RemediationAction, ...]:
         systems = [
-            LegacySystem(sid, sid.upper(), age_years=10, patch_level=0.5, protocol_era=1, open_services=3)
+            LegacySystem(
+                sid,
+                sid.upper(),
+                age_years=10,
+                patch_level=0.5,
+                protocol_era=1,
+                open_services=3,
+            )
             for sid in order
         ]
         return prioritize_remediation(systems, budget=1)
@@ -189,4 +223,6 @@ class TestRemediationTieBreak:
         assert self._twins(("ldap_alpha", "ldap_beta"))[0].system_id == "ldap_alpha"
 
     def test_result_is_insertion_order_independent(self) -> None:
-        assert self._twins(("ldap_alpha", "ldap_beta")) == self._twins(("ldap_beta", "ldap_alpha"))
+        assert self._twins(("ldap_alpha", "ldap_beta")) == self._twins(
+            ("ldap_beta", "ldap_alpha")
+        )

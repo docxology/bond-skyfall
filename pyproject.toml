@@ -15,7 +15,6 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "numpy>=1.24.0",
     "matplotlib>=3.7.0",
     "pyyaml>=6.0",
     "bond-api>=0.1.0",
@@ -81,4 +80,6 @@ ignore_missing_imports = true
 
 [tool.ruff]
 # The vendored copies are byte-identical to upstream and must stay that way.
+# Ruff's defaults (line length 88) are the deliberate configuration: they keep
+# the fleet-identical scripts/vendor.py conformant. See TODO.md V5.
 extend-exclude = ["vendor"]
