@@ -332,6 +332,18 @@ class TestUnreachableTargetIsReportedAsFailure:
         assert intrusion["success_probability"] == 0.0
         assert intrusion["simulation"]["verdict"] == "unreachable"
 
+    def test_simulation_shape_matches_reachable_outcome(self) -> None:
+        """The degraded path must keep the exact key set of a normal run."""
+        severed = self._severed()
+        degraded = severed.execute(severed.plan(severed.brief())).results["intrusion"][
+            "simulation"
+        ]
+        default = MissionProvider()
+        reachable = default.execute(default.plan(default.brief())).results["intrusion"][
+            "simulation"
+        ]
+        assert set(degraded) == set(reachable)
+
     def test_other_layers_still_computed(self) -> None:
         """The degraded path must not silently drop the remaining analyses."""
         p = self._severed()

@@ -57,3 +57,17 @@ def test_docs_relative_links_resolve(tmp_path: Path) -> None:
             elif not resolved.exists():
                 broken.append(f"{doc.relative_to(ROOT)} -> {target}")
     assert broken == [], "\n".join(broken)
+
+
+def test_layer_contract_lists_every_pure_domain_module() -> None:
+    """The machine-readable contract cannot drift from the facade's module set."""
+    import yaml
+
+    import skyfall
+
+    contract = yaml.safe_load(
+        (DOCS / "manuscript" / "layer_contract.yaml").read_text(encoding="utf-8")
+    )
+    pure_domain = contract["layer_contract"]["src"]["pure_domain"]
+    assert len(pure_domain) == len(set(pure_domain))
+    assert set(pure_domain) == set(skyfall.__all__)

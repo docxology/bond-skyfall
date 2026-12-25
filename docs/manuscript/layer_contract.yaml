@@ -2,7 +2,10 @@ layer_contract:
   src:
     pure_domain:
       - cyber_ops
+      - traffic_analysis
+      - exfiltration
       - legacy_audit
+      - patch_strategy
       - estate_defense
     protocol_adapter:
       - mission

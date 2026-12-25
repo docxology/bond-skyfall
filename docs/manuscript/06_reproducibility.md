@@ -16,10 +16,11 @@ Every metric in this manuscript is deterministic by construction:
 Because of the last point the guarantee is byte-level, not merely
 value-level: running `scripts/z_generate_manuscript_variables.py` twice writes
 byte-identical `output/manuscript/*.md`, `output/data/manuscript_variables.json`,
-and `output/figures/*.png`. The one environment input is the interpreter —
-`PYTHON_VERSION` is injected into the setup section, so the byte-identity claim
-is scoped to repeated runs on a fixed Python version, and a different
-interpreter changes exactly that one field.
+and `output/figures/*.png`. Byte-identity is scoped to a fixed environment:
+`PYTHON_VERSION` is injected into the setup section, and matplotlib embeds its
+own version in each PNG's `tEXt` `Software` metadata chunk. Both versions are
+recorded in the artifacts, so a different interpreter or matplotlib version can
+change bytes; repeated runs on the same installed versions are byte-identical.
 
 ## Verification gates
 

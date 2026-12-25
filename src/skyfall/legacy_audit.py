@@ -10,7 +10,7 @@ environment. This module makes that exposure measurable and deterministic:
   protocol vintage, open services) to a scalar risk in ``[0, 1]``;
 * :func:`audit_fleet` evaluates a whole fleet and returns aggregate exposure,
   the risk-tier histogram, and the count of critical systems;
-* :func:`prioritize_remediation` ranks systems by risk-reduction-per-effort so
+* :func:`prioritize_remediation` ranks systems by greatest risk reduction so
   finite patching resources go where they reduce fleet exposure fastest.
 
 Everything is pure and deterministic: scores are closed-form, ordering ties
@@ -219,12 +219,10 @@ class RemediationAction:
         system_id: Which system to patch.
         risk_reduction: Decrease in that system's exposure score from patching
             its highest-priority gap.
-        effort: Units of work required (defaults to 1 per action).
     """
 
     system_id: str
     risk_reduction: float
-    effort: float = 1.0
 
 
 def _worst_reduction(system: LegacySystem) -> float:
@@ -242,11 +240,11 @@ def _worst_reduction(system: LegacySystem) -> float:
 def prioritize_remediation(
     systems: Iterable[LegacySystem], budget: int | None = None
 ) -> tuple[RemediationAction, ...]:
-    """Rank systems by greatest risk-reduction-per-effort.
+    """Rank systems by greatest risk reduction.
 
     Each pass picks the system whose dominant risk factor offers the largest
-    exposure reduction, patches it (one effort unit), and moves to the next —
-    a deterministic greedy descent. ``budget`` caps the number of actions.
+    exposure reduction, patches it, and moves to the next — a deterministic
+    greedy descent. ``budget`` caps the number of actions.
 
     Args:
         systems: The fleet to prioritize.

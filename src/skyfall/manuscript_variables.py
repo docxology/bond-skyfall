@@ -43,6 +43,8 @@ from .estate_defense import (
 )
 from .exfiltration import (
     DEFAULT_FLOW_NETWORK,
+    EXFIL_SINK,
+    EXFIL_SOURCE,
     analyze_exfiltration,
 )
 from .legacy_audit import (
@@ -77,6 +79,7 @@ __all__ = [
     "manuscript_build_date",
     "require_reachable",
     "resolve_manuscript_tree",
+    "validate_scenario_config",
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
@@ -121,6 +124,50 @@ def manuscript_build_date(paper: dict[str, Any]) -> str:
             "manuscript config 'paper.date' must be an ISO-8601 date string (YYYY-MM-DD)"
         )
     return _date.fromisoformat(raw).isoformat()
+
+
+def validate_scenario_config(scenario: object) -> None:
+    """Verify the config ``scenario:`` block mirrors the frozen code constants.
+
+    The block in ``docs/manuscript/config.yaml`` is documentation, not an
+    input: every scenario value is derived from a named constant in the domain
+    modules. Comparing the two keeps the copy honest — an edit to either side
+    raises instead of silently drifting.
+    """
+    if not isinstance(scenario, dict):
+        raise ValueError(  # noqa: TRY004 — config content error; callers catch ValueError
+            "manuscript config 'scenario' section must be a mapping"
+        )
+    expected: dict[str, object] = {
+        "entry": DEFAULT_ENTRY,
+        "target": DEFAULT_TARGET,
+        "base_survival": DEFAULT_BASE_SURVIVAL,
+        "containment_hops": DEFAULT_CONTAINMENT_HOPS,
+        "exfil_source": EXFIL_SOURCE,
+        "exfil_sink": EXFIL_SINK,
+        "traffic_baseline_window": DEFAULT_BASELINE_WINDOW,
+        "traffic_period": DEFAULT_PERIOD,
+        "cusum_k": DEFAULT_CUSUM_K,
+        "cusum_h": DEFAULT_CUSUM_H,
+        "remediation_budget": REMEDIATION_BUDGET,
+        "patch_horizon_days": DEFAULT_HORIZON_DAYS,
+        "patch_daily_budget": DEFAULT_DAILY_BUDGET,
+    }
+    mismatches = [
+        f"{key}: config={scenario.get(key)!r} != constant={value!r}"
+        for key, value in expected.items()
+        if key not in scenario or scenario[key] != value
+    ]
+    defenders = scenario.get("defenders")
+    if not isinstance(defenders, list) or defenders != list(DEFENDERS):
+        mismatches.append(
+            f"defenders: config={defenders!r} != constant={list(DEFENDERS)!r}"
+        )
+    if mismatches:
+        raise ValueError(
+            "manuscript config 'scenario' disagrees with source constants: "
+            + "; ".join(mismatches)
+        )
 
 
 def require_reachable(path: object) -> None:
@@ -174,6 +221,9 @@ def generate_variables(
         raise ValueError(  # noqa: TRY004 — config content error; callers catch ValueError
             "manuscript config 'mission' section must be a mapping"
         )
+    scenario_block = config.get("scenario")
+    if scenario_block is not None:
+        validate_scenario_config(scenario_block)
 
     shortest = shortest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
     cheapest = cheapest_intrusion_path(DEFAULT_NETWORK, DEFAULT_ENTRY, DEFAULT_TARGET)
@@ -323,6 +373,8 @@ def resolve_manuscript_tree(
         if manuscript_dir is not None
         else PACKAGE_ROOT / "docs/manuscript"
     )
+    if not manuscript_dir.is_dir():
+        raise FileNotFoundError(f"manuscript directory not found: {manuscript_dir}")
     output_dir = (
         Path(output_dir)
         if output_dir is not None
@@ -341,4 +393,6 @@ def resolve_manuscript_tree(
         output_dir.mkdir(parents=True, exist_ok=True)
         (output_dir / source.name).write_text(text, encoding="utf-8")
         resolved.append(source.name)
+    if not resolved and strict:
+        raise ValueError(f"no manuscript sections found in {manuscript_dir}")
     return output_dir, resolved

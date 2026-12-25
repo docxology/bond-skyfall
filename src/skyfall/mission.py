@@ -413,7 +413,13 @@ class MissionProvider:
             # a consumer reading the outcome would see a well-formed result
             # for an analysis that never ran.
             success = 0.0
-            sim = {"path": (), "contained": True, "verdict": "unreachable", "hops": 0}
+            sim = {
+                "path": (),
+                "hop_survival": [],
+                "contained": True,
+                "verdict": "unreachable",
+                "hops": 0,
+            }
         reachable = shortest is not None
 
         # Detection: CUSUM over the HQ traffic series.

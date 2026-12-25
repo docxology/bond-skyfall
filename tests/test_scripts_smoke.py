@@ -95,3 +95,21 @@ class TestGenerateManuscript:
         )
         assert result.returncode != 0
         assert "unresolved" in result.stderr
+
+    def test_missing_manuscript_dir_fails(self, tmp_path: Path) -> None:
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "z_generate_manuscript_variables.py"),
+                "--manuscript-dir",
+                str(tmp_path / "missing"),
+                "--output-dir",
+                str(tmp_path / "out"),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode != 0
+        assert "manuscript directory not found" in result.stderr
