@@ -110,11 +110,11 @@ class TestRemediation:
         actions = prioritize_remediation(default_legacy_fleet().values())
         assert len(actions) == len(default_legacy_fleet())
 
-    def test_effort_default_one(self) -> None:
+    def test_action_carries_no_unused_effort_field(self) -> None:
         (action,) = prioritize_remediation(
             [LegacySystem("a", "n", patch_level=0.5)], budget=1
         )
-        assert action.effort == 1.0
+        assert not hasattr(action, "effort")
 
 
 class TestThresholds:

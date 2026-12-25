@@ -156,8 +156,9 @@ stated honestly. Do not re-open these as defects.
   `manuscript/config.yaml` by `manuscript_build_date()`, and bound by
   `tests/test_manuscript_variables.py::TestRegenerationIsByteIdentical`, which
   runs the real generator script twice with real time passing between the runs.
-  The byte-identity scope is a fixed interpreter, since `PYTHON_VERSION` is
-  still injected into the setup section.
+  The byte-identity scope is a fixed interpreter and matplotlib version, since
+  `PYTHON_VERSION` is still injected into the setup section and matplotlib
+  writes its version into each PNG's `Software` metadata.
 - **`../ROSTER.md` is not writable from here.** D1 records the drift; fixing it
   requires bond-root scope, which a standalone clone does not have. Every `../`
   path in this file refers to the PROJECT BOND monorepo the package was lifted

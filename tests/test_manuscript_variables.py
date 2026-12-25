@@ -103,6 +103,47 @@ class TestGenerateVariables:
             assert a[key] == b[key]
 
 
+class TestScenarioConfig:
+    """The ``scenario:`` block is documentation; it must mirror the constants."""
+
+    def test_committed_scenario_matches_source_constants(self) -> None:
+        from skyfall.manuscript_variables import (
+            load_manuscript_config,
+            validate_scenario_config,
+        )
+
+        config = load_manuscript_config()
+        validate_scenario_config(config["scenario"])
+
+    def test_edited_scenario_value_raises(self, tmp_path: Path) -> None:
+        from skyfall.manuscript_variables import generate_variables
+
+        text = (PACKAGE_ROOT / "docs/manuscript/config.yaml").read_text(
+            encoding="utf-8"
+        )
+        drifted = text.replace('  entry: "internet"', '  entry: "elsewhere"')
+        assert drifted != text
+        with pytest.raises(ValueError, match="entry"):
+            generate_variables(config_path=_write(tmp_path, drifted))
+
+    def test_non_mapping_scenario_raises(self) -> None:
+        from skyfall.manuscript_variables import validate_scenario_config
+
+        with pytest.raises(ValueError, match="scenario"):
+            validate_scenario_config([])
+
+    def test_malformed_defenders_raises(self) -> None:
+        from skyfall.manuscript_variables import (
+            load_manuscript_config,
+            validate_scenario_config,
+        )
+
+        scenario = dict(load_manuscript_config()["scenario"])
+        scenario["defenders"] = "Mallory"
+        with pytest.raises(ValueError, match="defenders"):
+            validate_scenario_config(scenario)
+
+
 class TestResolveTree:
     def test_resolve_writes_outputs(self, tmp_path: Path) -> None:
         from skyfall.manuscript_variables import (
@@ -144,6 +185,34 @@ class TestResolveTree:
             resolve_manuscript_tree(
                 variables, manuscript_dir=manu_dir, output_dir=tmp_path / "out"
             )
+
+    def test_missing_directory_raises(self, tmp_path: Path) -> None:
+        from skyfall.manuscript_variables import resolve_manuscript_tree
+
+        with pytest.raises(FileNotFoundError, match="manuscript directory not found"):
+            resolve_manuscript_tree(
+                {}, manuscript_dir=tmp_path / "missing", output_dir=tmp_path / "out"
+            )
+
+    def test_empty_directory_fails_in_strict_mode(self, tmp_path: Path) -> None:
+        from skyfall.manuscript_variables import resolve_manuscript_tree
+
+        empty = tmp_path / "manuscript"
+        empty.mkdir()
+        with pytest.raises(ValueError, match="no manuscript sections"):
+            resolve_manuscript_tree(
+                {}, manuscript_dir=empty, output_dir=tmp_path / "out"
+            )
+
+    def test_empty_directory_allowed_in_draft_mode(self, tmp_path: Path) -> None:
+        from skyfall.manuscript_variables import resolve_manuscript_tree
+
+        empty = tmp_path / "manuscript"
+        empty.mkdir()
+        _, names = resolve_manuscript_tree(
+            {}, manuscript_dir=empty, output_dir=tmp_path / "out", strict=False
+        )
+        assert names == []
 
 
 def test_live_manuscript_token_cross_reference() -> None:

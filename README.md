@@ -140,10 +140,11 @@ except that checker. `TODO.md` V5 records the measurement and the decisions.
 
 Fixed inputs, no random draws, and no wall clock — the build stamp comes from
 the committed `paper.date` config field, so running the generator twice writes
-byte-identical trees under `output/` (on a fixed interpreter; `PYTHON_VERSION`
-is the one environment field the artifacts carry). Every outcome below is
-asserted by the test suite and injected into the manuscript as a token, so
-prose cannot drift from the code:
+byte-identical trees under `output/` on a fixed environment: `PYTHON_VERSION`
+is injected, and matplotlib stamps its version into each PNG's `Software`
+metadata, so a different interpreter or matplotlib version can change bytes.
+Every outcome below is asserted by the test suite and injected into the
+manuscript as a token, so prose cannot drift from the code:
 
 - Entry `internet` → target `registry`: six simple intrusion paths; the
   minimum-hop and minimum-difficulty routes coincide, and both avoid the
