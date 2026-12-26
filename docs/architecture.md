@@ -219,3 +219,38 @@ environment and imported without `bond_api` present.
 4. Add a figure only if it earns one; keep it deterministic.
 5. Regenerate the manuscript tree and figures, then run all three gates.
 6. Keep `scripts/` as glue.
+
+## Orchestrator round-trip receipt (V3, 2026-12-26)
+
+`bond-orchestrator` now binds this package's frozen provider surface through
+its real-film adapter (`bond_orchestrator.film_providers.load_film_providers`),
+which resolves `bond-skyfall/src/skyfall/mission.py` from the sibling checkout
+and discovers it with `bond_api.discovery.load_provider`. The round-trip is
+retained as executable evidence in `bond-orchestrator`
+(`tests/test_film_binding.py::TestRealSkyfallRoundTrip`, merged in
+docxology/bond-orchestrator PR #30, commit
+`3ee34a2795b844d05f5314bc53262a8bbf69b383`):
+
+- **Discovery and binding:** `load_film_providers(("skyfall",), BOND)` returns
+  a `FilmProviderAdapter` whose underlying provider answers to
+  `provider.film == "skyfall"`.
+- **Five lifecycle stages:** `MissionRunner` runs `mission = Mission(name=
+  "SKYFALL_ROUNDTRIP", packages=(MissionPackage(id="skyfall", ...),))` through
+  brief → recon → plan → execute → debrief: 1 brief, 1 recon with findings,
+  1 plan with 6 steps, 6 successful executions, and 1 debrief with verdict
+  `pass` (`* skyfall: PASS` in the consolidated debrief).
+- **Six gadget lookups:** `skyfall.mission.register_gadgets(registry)` exposes
+  the frozen names `intrusion_analyzer`, `traffic_detector`,
+  `severance_planner`, `legacy_auditor`, `patch_scheduler`, `estate_planner`;
+  each looks up through `GadgetRegistry.lookup("skyfall", name)` and executes
+  to a non-None result.
+- **Orchestrator CI pin:** `bond-orchestrator/.github/workflows/ci.yml` checks
+  out `docxology/bond-skyfall` at
+  `1326214862e549f0d5d0cd40d8c1d92df575c0cc` beside the orchestrator so the
+  real-film gate runs unchanged.
+- **Local preflight:** `uv run python scripts/00_preflight.py skyfall` still
+  reports `OK: skyfall discoverable, 5/5 provider methods bound, 11 protocol
+  dataclasses` from this repository unchanged.
+
+This confirms the in-repo frozen surface needed no change; the gap was the
+missing cross-package round-trip, now exercised by the orchestrator test.

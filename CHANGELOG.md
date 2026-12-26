@@ -6,6 +6,10 @@ All notable changes to `bond-skyfall` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Recorded the `bond-orchestrator` round-trip receipt for skyfall (V3) in `docs/architecture.md`: real-film discovery/binding, five-stage execution with PASS verdict, and lookup/execution of all six gadgets (docxology/bond-orchestrator PR #30); `scripts/00_preflight.py skyfall` unchanged.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
