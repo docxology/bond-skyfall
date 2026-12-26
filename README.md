@@ -175,3 +175,7 @@ Run `uv run python scripts/z_generate_manuscript_variables.py` and read
 Canonical remote: <https://github.com/docxology/bond-skyfall> (`origin`, default
 branch `main`). Commit inside this package only — never reach into a sibling
 BOND package.
+
+## License and citation
+
+This package is released under the MIT license (see [LICENSE](LICENSE)); cite it using [CITATION.cff](CITATION.cff). Documentation lives under [docs/](docs/README.md), including the [documentation index](docs/documentation-index.md), [verification notes](docs/verification.md), and [API reference](docs/api/README.md).

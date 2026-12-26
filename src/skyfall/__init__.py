@@ -32,6 +32,8 @@ MissionProvider`` when the provider is needed (the discovery contract imports
 
 from __future__ import annotations
 
+__version__ = "0.1.0"
+
 from . import (
     cyber_ops,
     estate_defense,
