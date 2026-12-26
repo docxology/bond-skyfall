@@ -50,3 +50,9 @@ committed `docs/manuscript/config.yaml` and `docs/manuscript/references.bib`.
 The command runs from `output/manuscript/` so the hydrated sections and their
 `../../output/figures/*.png` image paths resolve. Output:
 `output/manuscript/working-draft.pdf`.
+
+## Repository-standard render path
+
+`docs/manuscript/config.yaml` lists the canonical ordered section `files` for the docxology public-repository standard. Validate and render an offline Markdown/HTML edition with `python scripts/render_manuscript.py --root . --validate-only` and `python scripts/render_manuscript.py --root . --formats md,html`; rendered output and `render_manifest.json` go to `output/manuscript/` and are regenerable.
+Sections contain `{{TOKEN}}` markers hydrated by `scripts/z_generate_manuscript_variables.py`; `config.yaml` lists the token-free hydrated sections under `docs/manuscript/resolved/` for the standard renderer.
+
