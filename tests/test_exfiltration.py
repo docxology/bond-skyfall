@@ -76,6 +76,83 @@ class TestEdmondsKarp:
         result = edmonds_karp(DEFAULT_FLOW_NETWORK, EXFIL_SOURCE, EXFIL_SINK)
         assert result.value == pytest.approx(8.0)
 
+    def test_reverse_residual_path_restores_maximum_flow(self) -> None:
+        # The first path s-a-b-t carries two. Reaching three requires
+        # cancelling one unit on a-b via s-d-b-a-c-t. There is no arc b-a.
+        network = FlowNetwork(
+            nodes=("s", "a", "b", "c", "d", "t"),
+            edges={
+                "s": ("d", "a"),
+                "a": ("b", "c", "d"),
+                "b": ("d", "t"),
+                "c": ("b", "d", "t"),
+                "d": ("b",),
+            },
+            capacity={
+                ("s", "a"): 2.0,
+                ("s", "d"): 1.0,
+                ("a", "b"): 2.0,
+                ("a", "c"): 2.0,
+                ("a", "d"): 2.0,
+                ("b", "d"): 2.0,
+                ("b", "t"): 2.0,
+                ("c", "b"): 1.0,
+                ("c", "d"): 1.0,
+                ("c", "t"): 2.0,
+                ("d", "b"): 1.0,
+            },
+        )
+        result = edmonds_karp(network, "s", "t")
+        assert result.value == 3.0
+        assert result.flow == {
+            ("s", "a"): 2.0,
+            ("s", "d"): 1.0,
+            ("a", "b"): 1.0,
+            ("a", "c"): 1.0,
+            ("d", "b"): 1.0,
+            ("b", "t"): 2.0,
+            ("c", "t"): 1.0,
+        }
+        cut = min_cut_edges(network, "s", "t")
+        assert cut.value == result.value
+        assert cut.edges == (("s", "a"), ("s", "d"))
+
+    @pytest.mark.parametrize("reverse_capacity", [0.0, 1.0])
+    def test_cancellation_precedes_use_of_antiparallel_capacity(
+        self, reverse_capacity: float
+    ) -> None:
+        # The second path cancels all of a-b, then uses any real b-a capacity.
+        demand = 1.0 + reverse_capacity
+        capacity = {
+            ("s", "a"): 1.0,
+            ("s", "d"): demand,
+            ("a", "b"): 1.0,
+            ("a", "c"): demand,
+            ("b", "t"): 1.0,
+            ("d", "b"): demand,
+            ("c", "t"): demand,
+        }
+        if reverse_capacity:
+            capacity["b", "a"] = reverse_capacity
+        nodes = ("s", "a", "b", "c", "d", "t")
+        network = FlowNetwork(
+            nodes=nodes,
+            edges={u: tuple(v for src, v in capacity if src == u) for u in nodes},
+            capacity=capacity,
+        )
+        result = edmonds_karp(network, "s", "t")
+        assert result.value == min_cut_edges(network, "s", "t").value == 1.0 + demand
+        assert ("a", "b") not in result.flow
+        assert result.flow.get(("b", "a"), 0.0) == reverse_capacity
+        balance = dict.fromkeys(nodes, 0.0)
+        for (u, v), amount in result.flow.items():
+            assert 0.0 < amount <= capacity[u, v]
+            balance[u] -= amount
+            balance[v] += amount
+        assert balance.pop("s") == -result.value
+        assert balance.pop("t") == result.value
+        assert all(amount == 0.0 for amount in balance.values())
+
     def test_zero_flow_when_disconnected(self) -> None:
         disconnected = FlowNetwork(
             nodes=("s", "t"),

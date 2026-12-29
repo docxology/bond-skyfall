@@ -114,7 +114,8 @@ def edmonds_karp(
         sink: Flow sink node.
 
     Returns:
-        A :class:`FlowResult` with the total flow value and per-edge flows.
+        A :class:`FlowResult` with the total value and positive net flows
+        on original arcs. Opposing flows cancel even on antiparallel arcs.
 
     Raises:
         ValueError: if source/sink are unknown or identical.
@@ -124,25 +125,34 @@ def edmonds_karp(
     if source == sink:
         raise ValueError("source and sink must differ")
 
-    # Residual capacity map; start from the declared capacities.
-    residual: dict[tuple[str, str], float] = {
+    capacities = {
         (src, dst): network.cap(src, dst)
         for src in network.nodes
         for dst in network.out_neighbours(src)
         if network.cap(src, dst) > 0
     }
-    flow: dict[tuple[str, str], float] = {}
+    # Either direction can become traversable after an augmentation.
+    adjacency: dict[str, set[str]] = {node: set() for node in network.nodes}
+    for src, dst in capacities:
+        adjacency[src].add(dst)
+        adjacency[dst].add(src)
+    neighbours = {node: sorted(dsts) for node, dsts in adjacency.items()}
+
+    # Signed net flow combines cancellation with any original reverse capacity.
+    net: dict[tuple[str, str], float] = defaultdict(float)
+
+    def _residual(u: str, v: str) -> float:
+        return capacities.get((u, v), 0.0) - net[u, v]
 
     def _bfs() -> tuple[dict[str, str | None], float]:
         prev: dict[str, str | None] = {source: None}
         queue: deque[str] = deque([source])
         while queue:
             current = queue.popleft()
-            for nxt in sorted(network.out_neighbours(current)):
+            for nxt in neighbours[current]:
                 if nxt in prev:
                     continue
-                capacity = residual.get((current, nxt), 0.0)
-                if capacity > 0:
+                if _residual(current, nxt) > 0:
                     prev[nxt] = current
                     queue.append(nxt)
         if sink not in prev:
@@ -154,7 +164,7 @@ def edmonds_karp(
             parent: str | None = prev[node]
             if parent is None:
                 break
-            bottleneck = min(bottleneck, residual.get((parent, node), 0.0))
+            bottleneck = min(bottleneck, _residual(parent, node))
             node = parent
         return prev, bottleneck
 
@@ -168,12 +178,11 @@ def edmonds_karp(
             parent: str | None = prev[node]
             if parent is None:
                 break
-            residual[(parent, node)] = residual.get((parent, node), 0.0) - bottleneck
-            # Reverse edge for augmenting later.
-            residual[(node, parent)] = residual.get((node, parent), 0.0) + bottleneck
-            flow[(parent, node)] = flow.get((parent, node), 0.0) + bottleneck
+            net[parent, node] += bottleneck
+            net[node, parent] -= bottleneck
             node = parent
         total += bottleneck
+    flow = {edge: net[edge] for edge in capacities if net[edge] > 0}
     return FlowResult(value=total, flow=flow)
 
 
